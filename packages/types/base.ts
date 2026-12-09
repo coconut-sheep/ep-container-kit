@@ -1,5 +1,5 @@
-import type { AnyArray, AnyFunction, AnyRecord } from './tools';
-import type { Component } from 'vue';
+import type { AnyArray, AnyFunction, AnyRecord, Arrayable } from './tools';
+import type { Component, VNode } from 'vue';
 
 /**
  * 基础的插槽类型
@@ -72,3 +72,11 @@ export type BaseDefaultPropsSource<T extends AnyRecord> = {
 export type BaseDefaultPropsHolder<T extends AnyRecord> = {
   [K in keyof T]?: undefined;
 };
+
+/**
+ * 基础的prop插槽类型
+ * @description 适用于部分可用通过`slot_${prop}`传入插槽的类型
+ */
+export type BasePropSlots = Partial<{
+  [key: `slot_${string}`]: (scope?: AnyRecord) => Arrayable<VNode>;
+}>;

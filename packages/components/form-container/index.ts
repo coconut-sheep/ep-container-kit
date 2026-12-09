@@ -18,40 +18,44 @@ export const CkFormItem = withInstall(FormItemVue);
  */
 export const CkFormItemSchema = withInstall(FormItemSchemaVue);
 
-export {
-  type FormContainerProps,
-  type FormContainerEmits,
-  type FormContainerEmitsTuple,
-  type FormContainerInstance,
+export type {
+  FormContainerProps,
+  FormContainerSlots,
+  FormContainerEmits,
+  FormContainerEmitsTuple,
+  FormContainerInstance,
 } from './src/form-container';
 
-export {
-  type FormItemAny,
-  type FormItemAutoComplete,
-  type FormItemBase,
-  type FormItemCascader,
-  type FormItemCheckbox,
-  type FormItemCheckboxGroup,
-  type FormItemColorPicker,
-  type FormItemCustom,
-  type FormItemDatePicker,
-  type FormItemInput,
-  type FormItemInputNumber,
-  type FormItemInputTag,
-  type FormItemProps,
-  type FormItemRadio,
-  type FormItemRadioGroup,
-  type FormItemRender,
-  type FormItemSelect,
-  type FormItemSlider,
-  type FormItemSwitch,
-  type FormItemTimePicker,
-  type FormItemTimeSelect,
-  type FormItemTreeSelect,
-  type FormContainerItem,
+export type {
+  FormItemAny,
+  FormItemAutoComplete,
+  FormItemBase,
+  FormItemCascader,
+  FormItemCheckbox,
+  FormItemCheckboxGroup,
+  FormItemColorPicker,
+  FormItemCustom,
+  FormItemDatePicker,
+  FormItemInput,
+  FormItemInputNumber,
+  FormItemInputTag,
+  FormItemProps,
+  FormItemRadio,
+  FormItemRadioGroup,
+  FormItemRender,
+  FormItemSelect,
+  FormItemSlider,
+  FormItemSwitch,
+  FormItemTimePicker,
+  FormItemTimeSelect,
+  FormItemTreeSelect,
+  FormContainerItem,
 } from './src/form-item';
 
-export type { FormItemSchemaProps } from './src/form-item-schema';
+export type {
+  FormItemSchemaProps,
+  FormItemSchemaItem,
+} from './src/form-item-schema';
 
 export {
   type FormContainerProvideConfig,

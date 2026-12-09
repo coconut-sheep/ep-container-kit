@@ -8,8 +8,7 @@
     warn,
   } from 'vue';
   import { ElForm, type FormInstance, type FormItemProp } from 'element-plus';
-  import type { AnyRecord, Arrayable } from '@ep-container-kit/types';
-  import type { VNode } from 'vue';
+  import type { AnyRecord } from '@ep-container-kit/types';
   import {
     FORM_CONTAINER_PROVIDE_KEYS,
     FORM_CONTAINER_PROVIDER,
@@ -31,6 +30,7 @@
     COMPONENT_NAME,
     type FormContainerEmitsTuple,
     type FormContainerProps,
+    type FormContainerSlots,
   } from './form-container';
   import FormItemSchema from './form-item-schema.vue';
 
@@ -39,17 +39,7 @@
     inheritAttrs: false,
   });
 
-  /**
-   * 组件插槽
-   * @description 默认插槽用于自行编排表单项；`slot_${prop}` 会原样透传给内部的
-   * `CkFormItemSchema`，用于接管某个 `prop` 对应的表单项（优先级最高）
-   */
-  defineSlots<{
-    default?: () => Arrayable<VNode>;
-    [key: `slot_${string}`]:
-      | ((scope?: AnyRecord) => Arrayable<VNode>)
-      | undefined;
-  }>();
+  defineSlots<FormContainerSlots>();
 
   const sourceData = defineModel<T>({
     required: false,

@@ -363,11 +363,6 @@ $valueMaxRange: calc($valueMaxLimit / $space);
   white-space: nowrap;
 }
 
-// el-button 按钮有默认的样式
-.margin-left-button {
-  margin-left: 12px;
-}
-
 .width-fit-content {
   width: fit-content !important;
 }

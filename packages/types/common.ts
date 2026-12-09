@@ -8,7 +8,6 @@ export interface CodeItem<V extends AnyValue = AnyValue> {
    * 编码标签
    */
   label: string;
-
   /**
    * 编码值
    */

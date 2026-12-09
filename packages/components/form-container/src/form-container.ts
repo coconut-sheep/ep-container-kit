@@ -6,13 +6,16 @@ import {
 } from 'element-plus';
 import type {
   AnyRecord,
+  Arrayable,
   BaseDefaultPropsHolder,
   BaseDefaultPropsSource,
+  BasePropSlots,
   TuplesToEmits,
 } from '@ep-container-kit/types';
 import type { FormItemSchemaItem } from './form-item-schema';
 import { buildComponentName } from '@ep-container-kit/constants';
 import { getPropsDefaultValue } from '@ep-container-kit/utils';
+import type { VNode } from 'vue';
 
 export const COMPONENT_NAME = buildComponentName('FormContainer');
 
@@ -57,6 +60,13 @@ export type FormContainerProps<T extends AnyRecord = AnyRecord> = {
    */
   schema?: FormItemSchemaItem<T>['schema'];
 } & Partial<Omit<FormProps, 'model'>>;
+
+/**
+ * 表单容器的 slots
+ */
+export type FormContainerSlots = {
+  default?: () => Arrayable<VNode>;
+} & BasePropSlots;
 
 /**
  * 表单容器的事件元组
