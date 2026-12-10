@@ -4,6 +4,7 @@
     inject,
     provide,
     useAttrs,
+    useSlots,
     useTemplateRef,
     warn,
   } from 'vue';
@@ -54,6 +55,7 @@
   );
   const emits = defineEmits<FormContainerEmitsTuple>();
   const attrs = useAttrs();
+  const slots = useSlots();
 
   /**
    * 数据源只认 `v-model`
@@ -145,7 +147,7 @@
   <el-form
     ref="formContainerRef"
     class="form-container"
-    v-bind="{ ...$attrs, ...formContainerProps }"
+    v-bind="{ ...attrs, ...formContainerProps }"
     :class="formContainerClass"
     :model="sourceData"
     @submit.prevent="handleFormSubmit"
@@ -158,7 +160,7 @@
         :schema="mergedProps.schema!"
       >
         <template
-          v-for="(slotFn, slotName) in $slots"
+          v-for="(slotFn, slotName) in slots"
           :key="slotName"
           #[slotName]="scope"
         >

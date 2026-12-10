@@ -4,8 +4,8 @@
 
 用一份数据描述整张表单，容器负责布局、取值、校验与全局配置下发。
 
-> **当前状态**：`v0.1.0`，表单域（Form）、页面骨架（Page）、分页（Pagination）、表格（Table）四个模块已实现并具备完整发布链路。
-> 树（Tree）、详情（Detail）仍在规划中，见 [后续规划](#后续规划)。
+> **当前状态**：`v0.1.0`，表单域（Form）、页面骨架（Page）、分页（Pagination）、表格（Table）、详情（Detail）五个模块已实现并具备完整发布链路。
+> 树（Tree）仍在规划中，见 [后续规划](#后续规划)。
 
 ---
 
@@ -28,7 +28,8 @@
 - **类型完整**：`FormContainerItem<T>` 是 20 个成员的判别联合，`prop` 受业务数据类型约束
 - **页面骨架**：`CkPageContainer` + `CkPageContent` 提供「滚动容器 + 标题栏 + 内容区」的标准页面布局，`show-back` 内置返回箭头
 - **表格只补缺口**：`CkTableContainer` 负责高度布局与 `footer` 插槽，`CkTableColumnSchema` 负责列的批量渲染并支持一层共享默认值；`ElTable` 不封装，仍由使用者显式提供
-- **样式无侵入**：页面容器只用纯色底 + 细边框，不依赖 `backdrop-filter` 玻璃拟态与宿主自定义变量，颜色全部可被 Element Plus 主题变量覆盖；产物不含任何全局选择器（无 `*` / `html` / `body` 规则），不改宿主的 `box-sizing`、字体与滚动行为
+- **详情键值对**：`CkDetailContainer` 负责标题与栅格布局，`CkDetailItemSchema` 负责键值对的批量渲染并支持字典映射、枚举查找；`CkDetailItem` 可脱离容器单独使用
+- **样式无侵入**：页面容器只用纯色底 + 细边框，颜色全部可被 Element Plus 主题变量覆盖；产物不含任何全局选择器（无 `*` / `html` / `body` 规则），不改宿主的 `box-sizing`、字体与滚动行为
 - **标准库产物**：ESM + CJS + 单文件 d.ts + 独立 CSS，`vue` / `element-plus` / `@element-plus/icons-vue` 走 peer
 
 ---
@@ -37,7 +38,7 @@
 
 | 组件                  | 说明                                                                                          |
 | --------------------- | --------------------------------------------------------------------------------------------- |
-| `CkConfigProvider`    | 全局配置提供器，通过 provide/inject 下发表单与表格列的全局配置；本身也是 `el-config-provider` |
+| `CkConfigProvider`    | 全局配置提供器，通过 provide/inject 下发表单、表格列与详情项的全局配置；本身也是 `el-config-provider` |
 | `CkFormContainer`     | 表单容器，`ElForm` 的轻量封装，支持直接传入 schema 渲染整表单                                 |
 | `CkFormItem`          | 表单项，`ElFormItem` 的轻量封装，可脱离容器单独使用                                           |
 | `CkFormItemSchema`    | `CkFormItem` 的 Schema 批量渲染实现                                                           |
@@ -46,6 +47,9 @@
 | `CkPagination`        | 分页器，两套基本单元由 `compact` 切换，数据由 `v-model` 提供                                  |
 | `CkTableContainer`    | 表格容器，解决表格高度问题，底部 `footer` 插槽用于承载分页                                    |
 | `CkTableColumnSchema` | 表格列 Schema 渲染器，把一组列配置批量渲染成 `ElTableColumn`，并提供一层共享默认值            |
+| `CkDetailContainer`   | 详情容器，提供标题栏、栅格/纵向布局与 footer 插槽，内部按 schema 批量渲染详情项               |
+| `CkDetailItem`        | 详情项，键值对组件，可脱离容器单独使用；支持字典映射、枚举查找与格式化                        |
+| `CkDetailItemSchema`  | `CkDetailItem` 的 Schema 批量渲染实现，可独立使用而不带容器布局                               |
 
 ---
 
@@ -118,7 +122,7 @@ app.use(CkFormContainer); // 等价于 app.component('CkFormContainer', CkFormCo
 | ---------------- | ------------------------------------------------------------------------------- |
 | `dist/index.css` | 组件样式 + 布局工具类（`column-*`、`flex-*`、`gap-*`、`margin-*` 等）+ 过渡动画 |
 
-目前是表单 + 页面两个模块，样式仍为单文件。后续 Table / Tree / Detail 落地后会按模块拆分（`table.css` / `tree.css` / `detail.css`）。
+目前所有模块样式仍为单文件。后续 Tree 落地后会按模块拆分（`tree.css`）。
 
 > `col` 属性依赖 `index.css` 中的 `column-N` 工具类，请务必引入样式，否则占列布局不生效。
 
@@ -368,9 +372,9 @@ const schema: FormContainerItem<UserForm>[] = [
 
 `CkPageContainer` 自身 `overflow: auto`，`CkPageContent` 的内容区 `flex: 1` 且自适应滚动，嵌套使用时无需再手写高度。
 
-### 关于玻璃拟态
+### 主题变量
 
-这两个组件**不包含**半透明蒙层、`backdrop-filter` 背景模糊、大范围柔光阴影等玻璃拟态样式，也**不读取宿主自定义变量**（如 `--glass-filter`）。底色与描边全部走 Element Plus 主题变量：
+这两个组件的底色与描边全部走 Element Plus 主题变量，不读取宿主自定义变量：
 
 | 用途     | 变量                        |
 | -------- | --------------------------- |
@@ -379,8 +383,6 @@ const schema: FormContainerItem<UserForm>[] = [
 | 描边     | `--el-border-color-lighter` |
 | 文字     | `--el-text-color-primary`   |
 | 返回高亮 | `--el-color-primary`        |
-
-需要玻璃效果时，由宿主在外部覆盖（例如 `:deep(.page-content-header)` 加 `backdrop-filter`），组件库不预设视觉风格。
 
 ---
 
@@ -503,6 +505,132 @@ const schema: FormContainerItem<UserForm>[] = [
 | 3（高） | 模板 `#slot_${prop}` | 定向插槽，仅在 `prop` 为 truthy 时生效 |
 
 `header` / `expand` / `filter-icon` 等具名插槽没有定向机制，写在组件上会**同时**给到每一列。
+
+---
+
+## 详情：容器 + Schema
+
+详情模块渲染一组键值对。三层各管一件事：`CkDetailContainer` 管标题栏与布局，`CkDetailItemSchema` 管批量渲染，`CkDetailItem` 是真正显示一项的键值对组件——它可以脱离容器与 schema 单独使用。
+
+```vue
+<script setup lang="ts">
+  import { ref } from 'vue';
+  import {
+    CkDetailContainer,
+    type DetailItemItem,
+  } from 'ep-container-kit';
+
+  type Profile = { name: string; age: number; role: string; email: string };
+  const profile = ref<Profile>({
+    name: '白泽', age: 28, role: '前端工程师', email: 'baize@example.com',
+  });
+
+  // prop 指向数据源的同名属性；每项自己的 DetailItem 配置写在 props 里
+  const schema: DetailItemItem<Profile>[] = [
+    { prop: 'name', label: '姓名' },
+    { prop: 'age', label: '年龄' },
+    { prop: 'role', label: '岗位', props: { valueClass: 'role-value' } },
+    { prop: 'email', label: '邮箱', props: { valueEllipsis: true } },
+  ];
+</script>
+
+<template>
+  <CkDetailContainer
+    title="基本信息"
+    :source="profile"
+    :schema="schema"
+    :limit="2"
+    :column-gap="24"
+  />
+</template>
+```
+
+完整可运行版本见 `example/src/demos/detail/DetailContainerBasic.vue`。
+
+### CkDetailContainer 属性
+
+| 属性          | 类型               | 默认值  | 说明                                                            |
+| ------------- | ------------------ | ------- | --------------------------------------------------------------- |
+| `title`       | `string`           | —       | 标题栏文案，也可用 `header` 插槽完全接管                         |
+| `width`/`height`/`maxHeight` | `string \| number` | `''` | 容器尺寸，纯数字按 px 处理                                    |
+| `vertical`    | `boolean`          | `false` | 改为纵向排列（默认按 `limit` 分列）                             |
+| `limit`       | `number`           | `0`     | 每行元素数量，决定子元素默认宽度；`0` 表示不限制                |
+| `rowGap`/`columnGap` | `string \| number` | `'10px'` | 行/列间距，等同 CSS `gap`                                  |
+| `contentFull` | `boolean`          | `false` | 为 `true` 时去掉内容区默认的 `10px` padding                     |
+| `source`      | `AnyRecord`        | `{}`    | 数据源对象，供 `schema` 项按 `prop` 取值                        |
+| `schema`      | `DetailItemItem[]` | `[]`    | 详情项配置，逐项渲染成 `CkDetailItem`                           |
+
+容器还提供 `header`（scope 含 `title`）、`default`、`footer` 三个插槽；`titleClass` / `contentClass` / `footerClass` 可给各区域附加 class。
+
+### schema 项与优先级
+
+`DetailItemItem<T>` 只有 6 个自有字段，其余 `DetailItemProps` 配置**必须写在 `item.props` 里**（顶层写不生效）：
+
+| 字段     | 类型               | 说明                                                             |
+| -------- | ------------------ | ---------------------------------------------------------------- |
+| `prop`   | `string`           | 从 `source` 取值的字段名；同时决定 `slot_${prop}` 定向插槽是否生效 |
+| `label`  | `string`           | 标题，是唯一可在顶层简写的 `DetailItemProps` 字段                |
+| `hidden` | `boolean`          | 为真时该项不渲染，优先级最高；不会传给 `CkDetailItem`            |
+| `props`  | `DetailItemProps`  | 该项专用的 `DetailItem` 属性（字典、枚举、formatter、样式等）     |
+| `slots`  | `DetailItemSlots`  | 项级插槽，目前 `default` 参与优先级比较                          |
+| `render` | `(data, props, provideProps) => Arrayable<VNode>` | 自定义渲染整项，优先级仅次于 `hidden`      |
+
+合并优先级：**`item.props` > `CkConfigProvider` 的 `detailContainer` 注入 > 组件默认值**。`value` 的取值顺序是 `item.props.value` → `source[item.prop]` → 组件内部值。
+
+### 字典映射与枚举查找
+
+`CkDetailItem` 可把原始值转换为展示值，两者都命中时**字典优先于枚举**：
+
+```vue
+<script setup lang="ts">
+  import { CkDetailItem, ENUM_RAW_ITEM } from 'ep-container-kit';
+
+  const statusEnum = {
+    paid: { label: '已支付', value: 'paid', color: 'green' },
+    pending: { label: '待支付', value: 'pending', color: 'orange' },
+  };
+  // 字典由 dicLoader 按需查找，组件本身不依赖任何 store
+  const dicLoader = (dicCode: string, value: unknown) => dicStore.getItem(dicCode, value);
+</script>
+
+<template>
+  <!-- 字典映射 -->
+  <CkDetailItem label="状态" value="1" dic-code="pay_status" :dic-loader="dicLoader" />
+
+  <!-- 枚举查找：默认取枚举项的 label -->
+  <CkDetailItem label="支付状态" value="paid" :enum-source="statusEnum" />
+
+  <!-- ENUM_RAW_ITEM：拿到整个枚举项，配合插槽自己渲染 -->
+  <CkDetailItem label="支付状态" value="paid" :enum-source="statusEnum" :enum-label-prop="ENUM_RAW_ITEM">
+    <template #default="{ next }">
+      <span :style="{ color: next.color }">{{ next.label }}</span>
+    </template>
+  </CkDetailItem>
+</template>
+```
+
+`enumValueProp`（默认 `value`）指定用哪个字段匹配，`enumLabelProp`（默认 `label`）指定显示哪个字段。`ENUM_RAW_ITEM` 是导出的哨兵值，表示直接返回整个枚举项对象——此时必须用 `default` 插槽自行渲染，否则插值会把对象序列化成 JSON 文本。
+
+### formatter 与插槽
+
+`formatter(prev, next, props)` 在字典/枚举查找**之后**调用：`prev` 是原始 `value`，`next` 是查找到的 `dicItem` / `enumItem`（未命中时就是原始值），返回值**限定为字符串**。需要返回 VNode 时请用 `default` 插槽，它接收 `{ next, prev }`：
+
+```vue
+<CkDetailItem label="支付状态" value="paid" :enum-source="statusEnum">
+  <template #default="{ next, prev }">
+    <span class="status" :data-raw="prev">{{ next.label }}</span>
+  </template>
+</CkDetailItem>
+```
+
+插槽作用的两种范围要分清：
+
+| 来源                                   | 作用范围                                     |
+| -------------------------------------- | -------------------------------------------- |
+| `item.slots.default` / 独立使用时的 `#default` | 只替换 value 区域，label 保留               |
+| 模板 `#slot_${prop}` / `item.render`   | 接管整个 `CkDetailItem`，连 label 一起替换   |
+
+`slot_${prop}` 只在对应项有 truthy 的 `prop` 时生效，且优先级最高（高于 `item.render`）；容器上的 `#default` 插槽另有含义——它替换的是整个内容区，而非单项的 value。
 
 ---
 
@@ -645,9 +773,9 @@ const schema: FormContainerItem<UserForm>[] = [
 
 ---
 
-## 全局配置：表单项与表格列
+## 全局配置：表单项、表格列与详情项
 
-`CkConfigProvider` 向整棵组件树注入表单与表格列的全局配置，子组件无需逐个透传即可统一生效。
+`CkConfigProvider` 向整棵组件树注入表单、表格列与详情项的全局配置，子组件无需逐个透传即可统一生效。
 
 ```vue
 <template>
@@ -689,6 +817,26 @@ const schema: FormContainerItem<UserForm>[] = [
 ```
 
 `prop` / `property` / `label` / `hidden` 是每列各自不同的属性，不会参与下发；其余键按 `TABLE_CONTAINER_PROVIDE_KEYS` 逐项与组件值比对，因此**优先级是 `CkTableColumnSchema` 的 `columnProps` > 注入值 > 默认值**——想局部改回某个值，在 `columnProps` 里重写即可，不必绕开 `CkConfigProvider`。
+
+### 详情项：detailContainer
+
+`detailContainer` 下发详情项共用的展示配置，覆盖标签、内容与字典/枚举的字段名，经 `CkDetailContainer` / `CkDetailItemSchema` 转发到其下所有 `CkDetailItem`。
+
+```vue
+<CkConfigProvider
+  :detail-container="{
+    labelWidth: '96px',
+    labelPosition: 'right',
+    valueEllipsis: true,
+  }"
+>
+  <router-view />
+</CkConfigProvider>
+```
+
+可下发的键共 10 个：`labelClass`、`labelWidth`、`labelPosition`、`labelWrap`、`valueClass`、`valueEllipsis`、`dicLoader`、`dicLabelProp`、`enumValueProp`、`enumLabelProp`。`label` / `value` / `prop` / `hidden` 这类每项各自不同的属性不参与下发；优先级同样是**组件值 > 注入值 > 默认值**——局部要改就在该项的 `item.props` 里重写。
+
+完整示例见 `example/src/demos/config/ConfigProviderDetail.vue`。
 
 ---
 
@@ -732,6 +880,7 @@ import {
   buildComponentName,
   FORM_CONTAINER_PROVIDER,
   FORM_CONTAINER_PROVIDE_KEYS,
+  ENUM_RAW_ITEM, // 详情项：直接返回整个枚举项对象的哨兵值
   CHANGE_EVENT,
   UPDATE_MODEL_EVENT,
   INPUT_EVENT,
@@ -755,6 +904,10 @@ import type {
   ConfigProviderProps,
   ConfigProviderProvide,
   FormContainerProvideConfig,
+  DetailItemItem, // 详情项配置：prop 受业务数据类型约束
+  DetailItemProps,
+  DetailContainerProvideConfig,
+  DetailItemSlots,
   BaseDefaultPropsSource, // 默认值源：对象/数组成员必须是工厂函数
   BaseDefaultPropsHolder, // 占位源：只能写 undefined，交给 withDefaults
   PropsDefaultValue, // getPropsDefaultValue 的返回值：真实默认值 + 布尔占位
@@ -821,6 +974,7 @@ ep-container-kit/
 ├── packages/
 │   ├── components/            # @ep-container-kit/components（组件实现）
 │   │   ├── config-provider/
+│   │   ├── detail-container/  # CkDetailContainer + CkDetailItem + CkDetailItemSchema
 │   │   ├── form-container/
 │   │   ├── page-container/    # CkPageContainer + CkPageContent
 │   │   ├── pagination/        # CkPagination
@@ -918,10 +1072,10 @@ npm publish        # publishConfig.access = public
 | Page       | `CkPageContainer`、`CkPageContent`                                      | ✅ 已实现 |
 | Table      | `CkTableContainer`、`CkTableColumnSchema`                               | ✅ 已实现 |
 | Pagination | `CkPagination`                                                          | ✅ 已实现 |
+| Detail     | `CkDetailContainer`、`CkDetailItem`、`CkDetailItemSchema`               | ✅ 已实现 |
 | Tree       | `CkTreeContainer`、`CkTreeSelect`                                       | 🚧 规划中 |
-| Detail     | `CkDetailContainer`、`CkDetailItem`、`CkDetailItemSchema`               | 🚧 规划中 |
 
-样式模块拆分（`table.css` / `tree.css` / `detail.css`）随对应组件一并落地。
+样式模块拆分（`tree.css`）随对应组件一并落地。
 
 ---
 

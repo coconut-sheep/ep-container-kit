@@ -7,7 +7,7 @@
     type PaginationLoadMoreEmitsTuple,
     type PaginationLoadMoreProps,
   } from './pagination-loadmore';
-  import { computed } from 'vue';
+  import { computed, useAttrs } from 'vue';
   import {
     buildPropsDefaultValues,
     filterNullishProps,
@@ -15,6 +15,7 @@
 
   defineOptions({
     name: COMPONENT_NAME,
+    inheritAttrs: false,
   });
 
   const props = withDefaults(
@@ -22,6 +23,7 @@
     COMPONENT_DEFAULT_PROPS_HOLDER,
   );
   const emits = defineEmits<PaginationLoadMoreEmitsTuple>();
+  const attrs = useAttrs();
 
   const defaultProps = buildPropsDefaultValues<PaginationLoadMoreProps>(
     COMPONENT_DEFAULT_PROPS,
@@ -59,6 +61,7 @@
 <template>
   <div
     class="pagination-loadmore"
+    v-bind="attrs"
     :class="{ 'is-disabled': mergedProps.disabled }"
   >
     <el-button

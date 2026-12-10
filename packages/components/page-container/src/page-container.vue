@@ -1,13 +1,17 @@
 <script setup lang="ts">
+  import { useAttrs } from 'vue';
   import { COMPONENT_NAME } from './page-container';
 
   defineOptions({
     name: COMPONENT_NAME,
+    inheritAttrs: false,
   });
+
+  const attrs = useAttrs();
 </script>
 
 <template>
-  <div class="page-container">
+  <div class="page-container" v-bind="attrs">
     <slot />
   </div>
 </template>

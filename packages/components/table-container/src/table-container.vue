@@ -11,10 +11,11 @@
     filterNullishProps,
     toSizeValue,
   } from '@ep-container-kit/utils';
-  import { computed, type CSSProperties, useSlots } from 'vue';
+  import { computed, type CSSProperties, useAttrs, useSlots } from 'vue';
 
   defineOptions({
     name: COMPONENT_NAME,
+    inheritAttrs: false,
   });
 
   defineSlots<TableContainerSlots>();
@@ -24,6 +25,7 @@
     COMPONENT_DEFAULT_PROPS_HOLDER,
   );
   const slots = useSlots();
+  const attrs = useAttrs();
 
   const defaultProps = buildPropsDefaultValues<TableContainerProps>(
     COMPONENT_DEFAULT_PROPS,
@@ -55,7 +57,7 @@
 </script>
 
 <template>
-  <div class="table-container" :style="sizeStyle">
+  <div class="table-container" v-bind="attrs" :style="sizeStyle">
     <div class="table-container--body" :class="mergedProps.bodyClass">
       <slot />
     </div>

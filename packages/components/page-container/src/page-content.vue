@@ -1,5 +1,5 @@
 <script setup lang="ts">
-  import { computed, type CSSProperties, useSlots } from 'vue';
+  import { computed, type CSSProperties, useAttrs, useSlots } from 'vue';
   import { ElIcon } from 'element-plus';
   import { ArrowLeft } from '@element-plus/icons-vue';
   import {
@@ -17,6 +17,7 @@
 
   defineOptions({
     name: COMPONENT_NAME,
+    inheritAttrs: false,
   });
 
   const props = withDefaults(
@@ -25,6 +26,7 @@
   );
   const emits = defineEmits<PageContentEmitsTuple>();
   const slots = useSlots();
+  const attrs = useAttrs();
 
   const defaultProps = buildPropsDefaultValues<PageContentProps>(
     COMPONENT_DEFAULT_PROPS,
@@ -68,7 +70,7 @@
 </script>
 
 <template>
-  <div class="page-content" :style="contentStyle">
+  <div class="page-content" v-bind="attrs" :style="contentStyle">
     <div
       v-if="slots.header || mergedProps.title || mergedProps.showBack"
       class="page-content--header"

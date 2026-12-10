@@ -1,5 +1,5 @@
 <script setup lang="ts">
-  import { computed, provide } from 'vue';
+  import { computed, provide, useAttrs } from 'vue';
   import { ElConfigProvider } from 'element-plus';
   import {
     FORM_CONTAINER_PROVIDE_KEYS,
@@ -28,12 +28,14 @@
 
   defineOptions({
     name: COMPONENT_NAME,
+    inheritAttrs: false,
   });
 
   const props = withDefaults(
     defineProps<ConfigProviderProps>(),
     COMPONENT_DEFAULT_PROPS_HOLDER,
   );
+  const attrs = useAttrs();
 
   const defaultProps = buildPropsDefaultValues<ConfigProviderProps>(
     COMPONENT_DEFAULT_PROPS,
@@ -90,7 +92,7 @@
 </script>
 
 <template>
-  <el-config-provider v-bind="providerProps">
+  <el-config-provider v-bind="{ ...providerProps, ...attrs }">
     <slot />
   </el-config-provider>
 </template>

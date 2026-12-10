@@ -24,8 +24,8 @@
   import { ArrowLeft, ArrowRight, Minus, Plus } from '@element-plus/icons-vue';
 
   defineOptions({
-    inheritAttrs: false,
     name: COMPONENT_NAME,
+    inheritAttrs: false,
   });
 
   const modelValue = defineModel<PaginationConfig>({
