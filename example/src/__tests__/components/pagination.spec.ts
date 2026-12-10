@@ -234,27 +234,51 @@ describe('CkPagination 流式加载', () => {
     expect(wrapper.emitted('loadMore')).toHaveLength(1);
   });
 
-  it('已加载条数达到总数时禁用「加载更多」', async () => {
+  it('已加载条数达到总数时只禁用按钮，不置灰计数', async () => {
     const { wrapper } = mountPagination({
       props: { compact: true, stream: true, loaded: 100 },
       config: { layout: ['loadMore'], total: 100 },
     });
 
+    // 「已加载完」不是「禁用」：容器保持正常颜色，只有按钮自己进入禁用态，
+    // 否则「已加载 / 总数量」会被误读成数据不可用
     const loadMore = wrapper.find('.pagination-loadmore');
-    expect(loadMore.classes()).toContain('is-disabled');
+    expect(loadMore.classes()).not.toContain('is-disabled');
 
-    await loadMore.find('.el-button').trigger('click');
+    const button = loadMore.find('.el-button');
+    expect(button.attributes('disabled')).toBeDefined();
+    expect(button.attributes('title')).toBe('没有更多了');
+
+    await button.trigger('click');
 
     expect(wrapper.emitted('loadMore')).toBeUndefined();
   });
 
-  it('加载中时禁用「加载更多」', async () => {
+  it('整体禁用时置灰「加载更多」与计数', () => {
+    const { wrapper } = mountPagination({
+      props: { compact: true, stream: true, disabled: true, loaded: 10 },
+      config: { layout: ['loadMore'], total: 100 },
+    });
+
+    const loadMore = wrapper.find('.pagination-loadmore');
+    expect(loadMore.classes()).toContain('is-disabled');
+    expect(loadMore.find('.el-button').attributes('disabled')).toBeDefined();
+  });
+
+  it('加载中时禁用「加载更多」，但不置灰计数', async () => {
     const { wrapper } = mountPagination({
       props: { compact: true, stream: true, loading: true, loaded: 10 },
       config: { layout: ['loadMore'], total: 100 },
     });
 
-    await wrapper.find('.pagination-loadmore .el-button').trigger('click');
+    const loadMore = wrapper.find('.pagination-loadmore');
+    // loading 只拦交互，不让文字变灰
+    expect(loadMore.classes()).not.toContain('is-disabled');
+
+    const button = loadMore.find('.el-button');
+    expect(button.classes()).toContain('is-loading');
+
+    await button.trigger('click');
 
     expect(wrapper.emitted('loadMore')).toBeUndefined();
   });
