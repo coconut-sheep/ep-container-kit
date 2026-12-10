@@ -11,6 +11,16 @@
     "container"
   ],
   "license": "MIT",
+  "author": "荧丶 <1204837436@qq.com>",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/coconut-sheep/ep-container-kit.git",
+    "directory": "packages/ep-container-kit"
+  },
+  "homepage": "https://github.com/coconut-sheep/ep-container-kit#readme",
+  "bugs": {
+    "url": "https://github.com/coconut-sheep/ep-container-kit/issues"
+  },
   "type": "module",
   "files": [
     "dist",

@@ -4,7 +4,7 @@
 
 用一份数据描述整张表单，容器负责布局、取值、校验与全局配置下发。
 
-> 完整文档、示例与开发指南见仓库根目录的 [README](https://github.com/)（monorepo 工作区）。
+> 完整文档、示例与开发指南见仓库根目录的 [README](https://github.com/coconut-sheep/ep-container-kit#readme)（monorepo 工作区）。
 
 ## 安装
 
