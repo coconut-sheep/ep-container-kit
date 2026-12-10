@@ -15,6 +15,7 @@
     "./page-container": "./page-container/index.ts",
     "./pagination": "./pagination/index.ts",
     "./table-container": "./table-container/index.ts",
+    "./tree-container": "./tree-container/index.ts",
     "./*": "./*"
   },
   "dependencies": {

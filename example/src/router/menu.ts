@@ -1,5 +1,6 @@
 import { markRaw, type Component } from 'vue';
 import {
+  Connection,
   Document,
   Files,
   Grid,
@@ -125,6 +126,19 @@ export const demoMenuGroups: DemoMenuGroup[] = [
         title: '展示容器',
         name: 'detail-container',
         component: () => import('@/views/detail/DetailContainerView.vue'),
+      },
+    ],
+  },
+  {
+    index: 'tree',
+    title: '树',
+    icon: markRaw(Connection),
+    items: [
+      {
+        path: '/tree/tree-container',
+        title: '树容器',
+        name: 'tree-container',
+        component: () => import('@/views/tree/TreeContainerView.vue'),
       },
     ],
   },

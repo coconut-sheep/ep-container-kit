@@ -4,8 +4,7 @@
 
 用一份数据描述整张表单，容器负责布局、取值、校验与全局配置下发。
 
-> **当前状态**：`v0.1.0`，表单域（Form）、页面骨架（Page）、分页（Pagination）、表格（Table）、详情（Detail）五个模块已实现并具备完整发布链路。
-> 树（Tree）仍在规划中，见 [后续规划](#后续规划)。
+> **当前状态**：`v0.1.0`，表单域（Form）、页面骨架（Page）、分页（Pagination）、表格（Table）、详情（Detail）、树容器（Tree）六个模块已实现并具备完整发布链路。
 
 ---
 
@@ -29,6 +28,7 @@
 - **页面骨架**：`CkPageContainer` + `CkPageContent` 提供「滚动容器 + 标题栏 + 内容区」的标准页面布局，`show-back` 内置返回箭头
 - **表格只补缺口**：`CkTableContainer` 负责高度布局与 `footer` 插槽，`CkTableColumnSchema` 负责列的批量渲染并支持一层共享默认值；`ElTable` 不封装，仍由使用者显式提供
 - **详情键值对**：`CkDetailContainer` 负责标题与栅格布局，`CkDetailItemSchema` 负责键值对的批量渲染并支持字典映射、枚举查找；`CkDetailItem` 可脱离容器单独使用
+- **树搜索**：`CkTreeContainer` 只负责树的滚动布局与关键词搜索，`ElTree` 仍由使用者提供；搜索规则经插槽下发、触发时机可自动也可交给外部，两者解耦
 - **样式无侵入**：页面容器只用纯色底 + 细边框，颜色全部可被 Element Plus 主题变量覆盖；产物不含任何全局选择器（无 `*` / `html` / `body` 规则），不改宿主的 `box-sizing`、字体与滚动行为
 - **标准库产物**：ESM + CJS + 单文件 d.ts + 独立 CSS，`vue` / `element-plus` / `@element-plus/icons-vue` 走 peer
 
@@ -50,6 +50,7 @@
 | `CkDetailContainer`   | 详情容器，提供标题栏、栅格/纵向布局与 footer 插槽，内部按 schema 批量渲染详情项               |
 | `CkDetailItem`        | 详情项，键值对组件，可脱离容器单独使用；支持字典映射、枚举查找与格式化                        |
 | `CkDetailItemSchema`  | `CkDetailItem` 的 Schema 批量渲染实现，可独立使用而不带容器布局                               |
+| `CkTreeContainer`     | 树容器，提供滚动布局与关键词搜索；`ElTree` 由使用者提供，经插槽与 `treeRef` 接入               |
 
 ---
 
@@ -122,7 +123,7 @@ app.use(CkFormContainer); // 等价于 app.component('CkFormContainer', CkFormCo
 | ---------------- | ------------------------------------------------------------------------------- |
 | `dist/index.css` | 组件样式 + 布局工具类（`column-*`、`flex-*`、`gap-*`、`margin-*` 等）+ 过渡动画 |
 
-目前所有模块样式仍为单文件。后续 Tree 落地后会按模块拆分（`tree.css`）。
+目前所有模块样式仍为单文件，尚未按模块拆分（`tree.css` 等仍在同一份产物中）。
 
 > `col` 属性依赖 `index.css` 中的 `column-N` 工具类，请务必引入样式，否则占列布局不生效。
 
@@ -793,6 +794,123 @@ const schema = computed<DetailItemItem<Profile>[]>(() => [
 
 ---
 
+## 树：容器 + 搜索
+
+`CkTreeContainer` 和表格模块一样**不封装 `ElTree`**——树的功能面太广，包一层只会变成负担。容器只解决 `ElTree` 自己做不了的两件事：撑满父级的滚动布局，以及关键词搜索框。`ElTree` 依然由使用者显式提供，放在默认插槽里，并把实例通过 `treeRef` 传回容器。
+
+```vue
+<script setup lang="ts">
+  import { ref } from 'vue';
+  import { ElTree } from 'element-plus';
+  import { CkTreeContainer } from 'ep-container-kit';
+
+  const treeRef = ref<InstanceType<typeof ElTree>>();
+
+  const data = [
+    {
+      id: 1,
+      name: '华东',
+      children: [
+        { id: 11, name: '上海' },
+        { id: 12, name: '杭州' },
+      ],
+    },
+    { id: 2, name: '华南' },
+  ];
+</script>
+
+<template>
+  <CkTreeContainer :tree-ref="treeRef">
+    <template #default="{ filter }">
+      <ElTree
+        ref="treeRef"
+        :data="data"
+        node-key="id"
+        :props="{ label: 'name' }"
+        :filter-node-method="filter"
+      />
+    </template>
+  </CkTreeContainer>
+</template>
+```
+
+容器与树的分工是这条链路的关键：
+
+- **规则由容器给**：默认插槽暴露的 `filter` 是包装后的过滤方法——传了 `filterMethod` 用外部的，没传则用内部默认实现。把它绑到 `ElTree` 的 `filter-node-method`。
+- **实例由外部给**：外部本来就要为 `ElTree` 写 `ref`，把这个 ref 顺手传给 `treeRef`，容器才有实例可调 `filter()`。
+- **触发时机可配置**：`filterAuto` 为 `true`（默认）时，搜索框每次输入（以及点击清空）容器自动调用 `treeRef.filter(value)`；为 `false` 时容器不介入，由外部用自己的 ref 在合适时机调用。
+
+### CkTreeContainer 属性
+
+| 属性           | 类型                            | 默认值  | 说明                                                             |
+| -------------- | ------------------------------- | ------- | ---------------------------------------------------------------- |
+| `treeRef`      | `InstanceType<typeof ElTree>`   | —       | 外部 `ElTree` 实例，容器用它调用 `filter()`                      |
+| `filterMethod` | `TreeContainerFilter`           | —       | 自定义节点过滤方法；不传则使用内部默认实现                       |
+| `filterAuto`   | `boolean`                       | `true`  | 搜索框变化时是否由容器自动调用 `treeRef.filter(value)`           |
+
+未声明的属性（`class`、`style` 等）透传到容器根元素。
+
+### 默认插槽
+
+| 参数     | 类型                  | 说明                                                     |
+| -------- | --------------------- | -------------------------------------------------------- |
+| `filter` | `TreeContainerFilter` | 包装后的过滤方法，绑到 `ElTree` 的 `filter-node-method`  |
+
+### 过滤方法
+
+`TreeContainerFilter` 的签名对齐 Element Plus 的 `FilterNodeMethodFunction`：
+
+```ts
+type TreeContainerFilter = (
+  value: string,
+  data: TreeNodeData,
+  node: TreeFilterNode,
+) => boolean;
+```
+
+第三个参数 `node` 是 EP 的节点实例，其 `label` 是 EP 按树的 `props.label` 配置解析后的显示文本（支持字符串字段名与函数两种写法）。内部默认实现正是拿它匹配关键词——**页面上显示什么，搜索就匹配什么**，不依赖数据里字段名一定叫 `name` 或 `label`。
+
+需要自定义规则时传 `filterMethod`，三个参数都能拿到：
+
+```vue
+<script setup lang="ts">
+  import { ref } from 'vue';
+  import { ElTree } from 'element-plus';
+  import { CkTreeContainer, type TreeContainerFilter } from 'ep-container-kit';
+
+  const treeRef = ref<InstanceType<typeof ElTree>>();
+  const data = [/* 同上 */];
+
+  // 只匹配名称，同时把编号也纳入搜索
+  const filterMethod: TreeContainerFilter = (value, data, node) => {
+    if (!value) return true;
+    return (
+      String(node.label).includes(value) ||
+      String(data.code ?? '').includes(value)
+    );
+  };
+</script>
+
+<template>
+  <CkTreeContainer :tree-ref="treeRef" :filter-method="filterMethod">
+    <template #default="{ filter }">
+      <ElTree ref="treeRef" :data="data" :filter-node-method="filter" />
+    </template>
+  </CkTreeContainer>
+</template>
+```
+
+`filterMethod` 少于三个参数也兼容（TS 允许参数更少的函数赋给签名更多的类型）。
+
+### 行为约定
+
+- **清空即恢复全部**：搜索框带 `clearable`，点击 × 会触发 `input("")`，经 `treeRef.filter("")` 走到默认实现的 `if (!value) return true`，所有节点重新显示。
+- **`filterAuto=false` 不接管过滤**：容器只提供搜索框与 `filter` 方法，不自动调用 `treeRef.filter`。适合自己做防抖、远程搜索或在别处触发过滤的场景。
+- **不参与全局配置**：树容器没有 provide 契约，不受 `CkConfigProvider` 下发影响。
+- **布局**：容器是 `display: flex` 纵向布局，`height: 100%`；内容区 `flex: 1` 且 `overflow: auto`，树在内容区内滚动。要让它真正限制高度，父级需有确定高度。
+
+---
+
 ## 全局配置：表单项、表格列与详情项
 
 `CkConfigProvider` 向整棵组件树注入表单、表格列与详情项的全局配置，子组件无需逐个透传即可统一生效。
@@ -999,6 +1117,7 @@ ep-container-kit/
 │   │   ├── page-container/    # CkPageContainer + CkPageContent
 │   │   ├── pagination/        # CkPagination
 │   │   ├── table-container/   # CkTableContainer + CkTableColumnSchema
+│   │   ├── tree-container/    # CkTreeContainer
 │   │   └── index.ts
 │   ├── constants/             # @ep-container-kit/constants（事件名、组件名前缀）
 │   ├── types/                 # @ep-container-kit/types（公共类型）
@@ -1093,9 +1212,10 @@ npm publish        # publishConfig.access = public
 | Table      | `CkTableContainer`、`CkTableColumnSchema`                               | ✅ 已实现 |
 | Pagination | `CkPagination`                                                          | ✅ 已实现 |
 | Detail     | `CkDetailContainer`、`CkDetailItem`、`CkDetailItemSchema`               | ✅ 已实现 |
-| Tree       | `CkTreeContainer`、`CkTreeSelect`                                       | 🚧 规划中 |
+| Tree       | `CkTreeContainer`                                                       | ✅ 已实现 |
+| TreeSelect | `CkTreeSelect`                                                          | 🚧 规划中 |
 
-样式模块拆分（`tree.css`）随对应组件一并落地。
+样式模块拆分（`tree.css`）随剩余组件一并落地。
 
 ---
 

@@ -4,6 +4,7 @@ export * from './form-container';
 export * from './page-container';
 export * from './pagination';
 export * from './table-container';
+export * from './tree-container';
 
 import { CkConfigProvider } from './config-provider';
 import {
@@ -19,6 +20,7 @@ import {
 import { CkPageContainer, CkPageContent } from './page-container';
 import { CkPagination } from './pagination';
 import { CkTableContainer, CkTableColumnSchema } from './table-container';
+import { CkTreeContainer } from './tree-container';
 
 /**
  * 组件库所有组件列表
@@ -37,4 +39,5 @@ export const components = [
   CkPagination,
   CkTableContainer,
   CkTableColumnSchema,
+  CkTreeContainer,
 ];
