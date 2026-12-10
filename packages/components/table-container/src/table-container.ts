@@ -48,7 +48,7 @@ export interface TableContainerProps {
 /**
  * 表格容器的Slots
  */
-export interface TableContainerSlots {
+export type TableContainerSlots = {
   /**
    * 默认插槽
    */
@@ -57,4 +57,4 @@ export interface TableContainerSlots {
    * 底部插槽
    */
   footer?: () => Arrayable<VNode>;
-}
+};

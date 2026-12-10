@@ -4,3 +4,4 @@ export * from './object';
 export * from './provide';
 export * from './with-install';
 export * from './vue';
+export * from './enums';

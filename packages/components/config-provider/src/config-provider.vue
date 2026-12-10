@@ -21,6 +21,10 @@
     COMPONENT_DEFAULT_PROPS,
     type ConfigProviderProps,
   } from './config-provider';
+  import {
+    DETAIL_CONTAINER_PROVIDE_KEY,
+    DETAIL_CONTAINER_PROVIDER,
+  } from '@ep-container-kit/components/detail-container';
 
   defineOptions({
     name: COMPONENT_NAME,
@@ -65,6 +69,14 @@
     ),
   );
 
+  provide(
+    DETAIL_CONTAINER_PROVIDER,
+    handleProvideValue(
+      () => mergedProps.value.detailContainer || {},
+      DETAIL_CONTAINER_PROVIDE_KEY,
+    ),
+  );
+
   /**
    * ElConfigProvider 组件的 props 属性
    */
@@ -72,6 +84,7 @@
     return omitEntryProps(mergedProps.value, [
       'formContainer',
       'tableContainer',
+      'detailContainer',
     ]);
   });
 </script>
