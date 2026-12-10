@@ -8,6 +8,8 @@ export type {
   ConfigProviderProps,
   ConfigProviderProvide,
   FormContainerProvideConfig,
+  TableContainerProvideConfig,
+  DetailContainerProvideConfig,
 } from './src/config-provider';
 
 export default CkConfigProvider;

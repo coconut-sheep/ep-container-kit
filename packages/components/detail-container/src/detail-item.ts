@@ -136,6 +136,7 @@ export type DetailItemProps = {
   /**
    * 自定义格式化方法
    * @description 当enum和dic的配置有效时，`next`为查找到的`dicItem`或`enumItem`
+   * @description 返回值限定为字符串；若需自定义 VNode 渲染，请使用 `DetailItemSlots.default` 插槽
    * @param prev DetailItem组件格式化前的数据，即传入的原始 value
    * @param next DetailItem组件格式化后的数据，即经过 dicCode 或 enumSource 处理后的数据
    * @param props DetailItem组件的props配置
@@ -150,7 +151,7 @@ export type DetailItemProps = {
     prev: AnyValue,
     next: AnyValue,
     props: Omit<DetailItemProps, 'formatter'>,
-  ) => Arrayable<VNode>;
+  ) => string;
 };
 
 /**

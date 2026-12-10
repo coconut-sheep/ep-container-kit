@@ -5,6 +5,7 @@ import {
   Grid,
   MoreFilled,
   Setting,
+  Tickets,
 } from '@element-plus/icons-vue';
 import type { RouteRecordRaw } from 'vue-router';
 
@@ -111,6 +112,19 @@ export const demoMenuGroups: DemoMenuGroup[] = [
         title: '列 Schema',
         name: 'table-column-schema',
         component: () => import('@/views/table/TableColumnSchemaView.vue'),
+      },
+    ],
+  },
+  {
+    index: 'detail',
+    title: '详情',
+    icon: markRaw(Tickets),
+    items: [
+      {
+        path: '/detail/detail-container',
+        title: '展示容器',
+        name: 'detail-container',
+        component: () => import('@/views/detail/DetailContainerView.vue'),
       },
     ],
   },

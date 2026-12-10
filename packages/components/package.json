@@ -10,6 +10,7 @@
   "exports": {
     ".": "./index.ts",
     "./config-provider": "./config-provider/index.ts",
+    "./detail-container": "./detail-container/index.ts",
     "./form-container": "./form-container/index.ts",
     "./page-container": "./page-container/index.ts",
     "./pagination": "./pagination/index.ts",

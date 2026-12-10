@@ -15,6 +15,7 @@
     handleInjectValue,
     handleProvideValue,
     hasProp,
+    isFunction,
     isUndefined,
     pickEntryProps,
   } from '@ep-container-kit/utils';
@@ -140,8 +141,8 @@
       if (item.prop) {
         const _slotKey = `slot_${item.prop.toString()}`;
         const _slotContent = slots[_slotKey];
-        if (_slotContent) {
-          return _slotContent;
+        if (_slotContent && isFunction(_slotContent)) {
+          return _slotContent();
         }
       }
 

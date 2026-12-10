@@ -219,6 +219,7 @@
 
     &.is-label-top {
       flex-direction: column;
+      row-gap: 4px;
 
       .detail-item--label {
         width: 100%;
@@ -234,6 +235,7 @@
     &.is-label-right {
       flex-direction: row;
       align-items: center;
+      column-gap: 4px;
 
       .detail-item--label {
         &::after {
@@ -261,8 +263,9 @@
     }
 
     .detail-item--label {
-      display: flex;
-      align-items: center;
+      // 不能用 display:flex：文本子节点会变成匿名 flex item，
+      // text-overflow:ellipsis 对它无效（overflow:hidden 只做硬裁，不显示 ...）
+      display: block;
       white-space: nowrap;
       text-overflow: ellipsis;
       overflow: hidden;
@@ -270,7 +273,7 @@
       color: #8c8c8c;
 
       &.is-label-wrap {
-        white-space: wrap;
+        white-space: normal;
         text-overflow: unset;
         overflow: unset;
         word-break: break-all;
@@ -283,6 +286,7 @@
       &.is-value-ellipsis {
         white-space: nowrap;
         text-overflow: ellipsis;
+        overflow: hidden;
       }
     }
   }

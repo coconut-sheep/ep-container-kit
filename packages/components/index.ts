@@ -1,10 +1,16 @@
 export * from './config-provider';
+export * from './detail-container';
 export * from './form-container';
 export * from './page-container';
 export * from './pagination';
 export * from './table-container';
 
 import { CkConfigProvider } from './config-provider';
+import {
+  CkDetailContainer,
+  CkDetailItem,
+  CkDetailItemSchema,
+} from './detail-container';
 import {
   CkFormContainer,
   CkFormItem,
@@ -20,6 +26,9 @@ import { CkTableContainer, CkTableColumnSchema } from './table-container';
  */
 export const components = [
   CkConfigProvider,
+  CkDetailContainer,
+  CkDetailItem,
+  CkDetailItemSchema,
   CkFormContainer,
   CkFormItem,
   CkFormItemSchema,

@@ -1,4 +1,4 @@
-<script setup lang="ts">
+<script setup lang="ts" generic="T extends AnyRecord = AnyRecord">
   import {
     COMPONENT_DEFAULT_PROPS,
     COMPONENT_DEFAULT_PROPS_HOLDER,
@@ -6,6 +6,7 @@
     type DetailContainerProps,
     type DetailContainerSlots,
   } from './detail-container';
+  import type { AnyRecord } from '@ep-container-kit/types';
   import {
     computed,
     type CSSProperties,
@@ -39,7 +40,7 @@
   defineSlots<DetailContainerSlots>();
 
   const props = withDefaults(
-    defineProps<DetailContainerProps>(),
+    defineProps<DetailContainerProps<T>>(),
     COMPONENT_DEFAULT_PROPS_HOLDER,
   );
 
@@ -51,10 +52,10 @@
     DETAIL_CONTAINER_PROVIDER,
   );
 
-  const defaultProps = buildPropsDefaultValues<DetailContainerProps>(
+  const defaultProps = buildPropsDefaultValues<DetailContainerProps<T>>(
     COMPONENT_DEFAULT_PROPS,
   );
-  const mergedProps = computed<DetailContainerProps>(() => {
+  const mergedProps = computed<DetailContainerProps<T>>(() => {
     const definedProps = filterNullishProps(props);
 
     return {
@@ -213,6 +214,7 @@
 
     .detail-container--header {
       display: flex;
+      font-weight: bolder;
     }
 
     .detail-container--content {
