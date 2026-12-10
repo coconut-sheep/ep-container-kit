@@ -22,6 +22,7 @@ export const ENUM_RAW_ITEM: unique symbol = Symbol('ENUM_RAW_ITEM');
 
 export const COMPONENT_DEFAULT_PROPS_HOLDER: BaseDefaultPropsHolder<DetailItemProps> =
   {
+    visible: undefined,
     empty: undefined,
     labelWrap: undefined,
     valueEllipsis: undefined,
@@ -29,6 +30,7 @@ export const COMPONENT_DEFAULT_PROPS_HOLDER: BaseDefaultPropsHolder<DetailItemPr
 
 export const COMPONENT_DEFAULT_PROPS: BaseDefaultPropsSource<DetailItemProps> =
   {
+    visible: true,
     empty: false,
     labelClass: '',
     labelWidth: '',
@@ -46,6 +48,11 @@ export const COMPONENT_DEFAULT_PROPS: BaseDefaultPropsSource<DetailItemProps> =
  * 展示项的 props
  */
 export type DetailItemProps = {
+  /**
+   * 是否显示，与v-show同理
+   * @default true
+   */
+  visible?: boolean;
   /**
    * 是否为空容器
    * @description 当该值为`true`时，组件仅保留容器，不显示任何内容
@@ -159,7 +166,8 @@ export type DetailItemProps = {
  */
 export type DetailItemItem<T extends AnyRecord = AnyRecord> = {
   /**
-   * 是否隐藏，优先级高于一切
+   * 是否隐藏，与v-if同理，优先级高于一切
+   * @default false
    */
   hidden?: boolean;
   /**

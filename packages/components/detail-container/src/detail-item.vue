@@ -188,7 +188,12 @@
 </script>
 
 <template>
-  <div class="detail-item" v-bind="attrs" :class="itemClass">
+  <div
+    v-show="mergedProps.visible"
+    class="detail-item"
+    v-bind="attrs"
+    :class="itemClass"
+  >
     <template v-if="!mergedProps.empty">
       <div
         v-if="labelVisible"

@@ -577,6 +577,26 @@ const schema: FormContainerItem<UserForm>[] = [
 
 合并优先级：**`item.props` > `CkConfigProvider` 的 `detailContainer` 注入 > 组件默认值**。`value` 的取值顺序是 `item.props.value` → `source[item.prop]` → 组件内部值。
 
+### 显隐控制
+
+`hidden` 与 `props.visible` 都能让一项不显示，但语义不同：
+
+| 配置                       | 位置                                 | 行为                                                          |
+| -------------------------- | ------------------------------------ | ------------------------------------------------------------- |
+| `hidden: true`             | `DetailItemItem` 自有字段            | 等价于 `v-if`，整项不渲染，优先级最高（连 `render` 都会跳过）  |
+| `props: { visible: false }` | `DetailItemProps`，需写在 `item.props` 里 | 等价于 `v-show`，节点保留在 DOM 中，仅设置 `display: none` |
+
+```ts
+const showPhone = ref(false);
+const schema = computed<DetailItemItem<Profile>[]>(() => [
+  { prop: 'name', label: '姓名' },
+  { prop: 'email', label: '邮箱', hidden: true },             // 彻底移除
+  { prop: 'phone', label: '电话', props: { visible: showPhone.value } }, // 响应式隐藏
+]);
+```
+
+`visible` 缺省为 `true`。它和 `hidden` 都是**逐项控制**，不属于共用展示配置，因此不参与 `CkConfigProvider` 的 `detailContainer` 下发。另外 `v-show` 会接管节点的 inline `display`，若外部已用 `style="display: none"` 隐藏某个 `CkDetailItem`，可能被覆盖——这种情况请直接使用 `visible`。
+
 ### 字典映射与枚举查找
 
 `CkDetailItem` 可把原始值转换为展示值，两者都命中时**字典优先于枚举**：
@@ -834,7 +854,7 @@ const schema: FormContainerItem<UserForm>[] = [
 </CkConfigProvider>
 ```
 
-可下发的键共 10 个：`labelClass`、`labelWidth`、`labelPosition`、`labelWrap`、`valueClass`、`valueEllipsis`、`dicLoader`、`dicLabelProp`、`enumValueProp`、`enumLabelProp`。`label` / `value` / `prop` / `hidden` 这类每项各自不同的属性不参与下发；优先级同样是**组件值 > 注入值 > 默认值**——局部要改就在该项的 `item.props` 里重写。
+可下发的键共 10 个：`labelClass`、`labelWidth`、`labelPosition`、`labelWrap`、`valueClass`、`valueEllipsis`、`dicLoader`、`dicLabelProp`、`enumValueProp`、`enumLabelProp`。`label` / `value` / `prop` / `hidden` / `visible` 这类每项各自不同的属性不参与下发；优先级同样是**组件值 > 注入值 > 默认值**——局部要改就在该项的 `item.props` 里重写。
 
 完整示例见 `example/src/demos/config/ConfigProviderDetail.vue`。
 
