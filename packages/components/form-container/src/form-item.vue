@@ -273,12 +273,12 @@
       align-items: center;
     }
 
-    .el-input,
-    .el-select,
-    .el-cascader,
-    .el-input-number,
-    .el-date-editor,
-    .el-date-picker {
+    :deep(.el-input),
+    :deep(.el-select),
+    :deep(.el-cascader),
+    :deep(.el-input-number),
+    :deep(.el-date-editor),
+    :deep(.el-date-picker) {
       width: 100%;
     }
   }
