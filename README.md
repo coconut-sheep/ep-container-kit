@@ -349,7 +349,7 @@ const defaultProps = buildPropsDefaultValues<XxxProps>(COMPONENT_DEFAULT_PROPS);
 | `itemMinWidth`  | 表单项最小宽度                                            |
 | `itemMaxWidth`  | 表单项最大宽度                                            |
 
-配置按层级下发到 `CkFormContainer` / `CkFormItem`。
+配置分两层下发：`vertical` 等容器配置通过 `FORM_CONTAINER_PROVIDER` 下发到 `CkFormContainer`；`labelWidth` / `labelPosition` / `itemMinWidth` / `itemMaxWidth` 通过 `FORM_ITEM_PROVIDER` 下发到 `CkFormItem`，链路为 `CkConfigProvider` → `CkFormContainer` → `CkFormItemSchema` → `CkFormItem`。越靠近消费方的一层显式传入的值，优先级越高。
 
 ### tableContainer
 
@@ -1087,6 +1087,8 @@ import {
   buildComponentName,
   FORM_CONTAINER_PROVIDER,
   FORM_CONTAINER_PROVIDE_KEYS,
+  FORM_ITEM_PROVIDER,
+  FORM_ITEM_PROVIDER_KEYS,
   TABLE_CONTAINER_PROVIDER,
   TABLE_CONTAINER_PROVIDE_KEYS,
   DETAIL_CONTAINER_PROVIDER,
@@ -1115,6 +1117,7 @@ import type {
   ConfigProviderProps,
   ConfigProviderProvide,
   FormContainerProvideConfig,
+  FormItemProvideConfig,
   TableColumnItem,
   TableContainerProvideConfig,
   DetailItemItem, // 详情项配置：prop 受业务数据类型约束

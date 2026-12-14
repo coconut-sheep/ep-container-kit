@@ -45,7 +45,7 @@
 </script>
 
 <template>
-  <!-- formContainer 的配置会下发到其内部所有 CkFormContainer / CkFormItem -->
+  <!-- formContainer 的容器配置下发到 CkFormContainer，标签与宽度配置经 FORM_ITEM_PROVIDER 下发到内部所有 CkFormItem -->
   <CkConfigProvider
     :form-container="{ labelWidth: '88px', labelPosition: 'right' }"
   >

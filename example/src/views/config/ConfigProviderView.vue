@@ -15,7 +15,7 @@
     <CkPageContent title="表单全局配置" :full-height="false">
       <DemoBlock
         :code="configProviderFormSource"
-        description="formContainer 的配置由 CkConfigProvider 通过 provide 下发到内部所有 CkFormContainer / CkFormItem，优先级是「组件值 > 注入值 > 默认值」。"
+        description="formContainer 的配置分两层下发：vertical 等容器配置经 FORM_CONTAINER_PROVIDER 传给 CkFormContainer，labelWidth / labelPosition / itemMinWidth / itemMaxWidth 经 FORM_ITEM_PROVIDER 沿 CkFormContainer → CkFormItemSchema 下发到 CkFormItem；优先级是「组件值 > 注入值 > 默认值」。"
       >
         <ConfigProviderForm />
       </DemoBlock>

@@ -59,6 +59,7 @@ export type {
 
 export {
   type FormContainerProvideConfig,
+  type FormItemProvideConfig,
   FORM_CONTAINER_PROVIDER,
   FORM_CONTAINER_PROVIDE_KEYS,
   FORM_ITEM_PROVIDER,
