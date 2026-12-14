@@ -217,6 +217,76 @@ describe('CkPagination 紧凑形态', () => {
     // 改页长后 currentPage 先归 1，再抛出 change
     expect(model.currentPage).toBe(1);
   });
+
+  describe('sizes 步进按钮', () => {
+    const getSteps = (wrapper: ReturnType<typeof mountPagination>['wrapper']) => {
+      const icons = wrapper.findAll('.pagination--sizes .pagination--sizes-step');
+      return [icons[0]!, icons[1]!] as const;
+    };
+
+    it('首档：减号禁用且提示没有更小档位，加号可用并显示下一档', () => {
+      const { wrapper } = mountPagination({
+        props: { compact: true },
+        config: { pageSize: 10 },
+      });
+      const [minus, plus] = getSteps(wrapper);
+
+      expect(minus.classes()).toContain('is-disabled');
+      expect(minus.attributes('title')).toBe('没有更小的每页条数');
+      expect(plus.classes()).not.toContain('is-disabled');
+      expect(plus.attributes('title')).toBe('20 条/页');
+    });
+
+    it('末档：加号禁用且提示没有更大档位，减号显示上一档', () => {
+      const { wrapper } = mountPagination({
+        props: { compact: true },
+        config: { pageSize: 500 },
+      });
+      const [minus, plus] = getSteps(wrapper);
+
+      expect(plus.classes()).toContain('is-disabled');
+      expect(plus.attributes('title')).toBe('没有更大的每页条数');
+      expect(minus.classes()).not.toContain('is-disabled');
+      expect(minus.attributes('title')).toBe('200 条/页');
+    });
+
+    it('stream 下提示单位跟随「次」', () => {
+      const { wrapper } = mountPagination({
+        props: { compact: true, stream: true },
+        config: { pageSize: 10 },
+      });
+      const [, plus] = getSteps(wrapper);
+
+      expect(plus.attributes('title')).toBe('20 条/次');
+      expect(wrapper.find('.pagination--sizes').attributes('title')).toBe(
+        '单次加载数量',
+      );
+    });
+
+    it('整体禁用时两侧都禁用', () => {
+      const { wrapper } = mountPagination({
+        props: { compact: true, disabled: true },
+        config: { pageSize: 20 },
+      });
+      const [minus, plus] = getSteps(wrapper);
+
+      expect(minus.classes()).toContain('is-disabled');
+      expect(plus.classes()).toContain('is-disabled');
+    });
+
+    it('点击禁用的步进按钮不改变页长', async () => {
+      const { wrapper, model } = mountPagination({
+        props: { compact: true },
+        config: { pageSize: 10 },
+      });
+      const [minus] = getSteps(wrapper);
+
+      await minus.trigger('click');
+      await flushPromises();
+
+      expect(model.pageSize).toBe(10);
+    });
+  });
 });
 
 describe('CkPagination 流式加载', () => {

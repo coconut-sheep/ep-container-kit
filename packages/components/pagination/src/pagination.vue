@@ -168,32 +168,66 @@
     updateCurrentPage(modelValue.value.currentPage + 1);
   };
 
-  // 上一个pageSize
-  const handlePageSizePrev = () => {
+  // 当前每页条数在 pageSizes 中的位置，-1 表示不在候选列表内
+  const pageSizeIndex = computed(() => {
     const { pageSize, pageSizes } = modelValue.value;
-    const index = pageSizes.findIndex((item) => {
+
+    return pageSizes.findIndex((item) => {
       return item === pageSize;
     });
+  });
 
-    if (index < 1 || !isOperable.value) {
+  // sizes 两侧的步进按钮是否可用：到头/不在候选列表/整体不可操作时都禁用
+  const canPageSizePrev = computed(() => {
+    return pageSizeIndex.value > 0 && isOperable.value;
+  });
+  const canPageSizeNext = computed(() => {
+    const { pageSizes } = modelValue.value;
+
+    return (
+      pageSizeIndex.value >= 0 &&
+      pageSizeIndex.value < pageSizes.length - 1 &&
+      isOperable.value
+    );
+  });
+
+  // hover 提示显示相邻档位的每页条数，与中间展示的单位保持一致
+  const pageSizeUnit = computed(() => {
+    return isStream.value ? '次' : '页';
+  });
+  const prevPageSizeTitle = computed(() => {
+    if (pageSizeIndex.value < 1) {
+      return '没有更小的每页条数';
+    }
+
+    return `${modelValue.value.pageSizes[pageSizeIndex.value - 1]} 条/${pageSizeUnit.value}`;
+  });
+  const nextPageSizeTitle = computed(() => {
+    const { pageSizes } = modelValue.value;
+
+    if (pageSizeIndex.value < 0 || pageSizeIndex.value >= pageSizes.length - 1) {
+      return '没有更大的每页条数';
+    }
+
+    return `${modelValue.value.pageSizes[pageSizeIndex.value + 1]} 条/${pageSizeUnit.value}`;
+  });
+
+  // 上一个pageSize
+  const handlePageSizePrev = () => {
+    if (!canPageSizePrev.value) {
       return;
     }
 
-    updatePageSize(pageSizes[index - 1]!);
+    updatePageSize(modelValue.value.pageSizes[pageSizeIndex.value - 1]!);
   };
 
   // 下一个pageSize
   const handlePageSizeNext = () => {
-    const { pageSize, pageSizes } = modelValue.value;
-    const index = pageSizes.findIndex((item) => {
-      return item === pageSize;
-    });
-
-    if (index < 0 || index > pageSizes.length - 2 || !isOperable.value) {
+    if (!canPageSizeNext.value) {
       return;
     }
 
-    updatePageSize(pageSizes[index + 1]!);
+    updatePageSize(modelValue.value.pageSizes[pageSizeIndex.value + 1]!);
   };
 
   // 加载更多
@@ -350,13 +384,23 @@
           }"
           :title="isStream ? '单次加载数量' : ''"
         >
-          <el-icon @click.stop="handlePageSizePrev">
+          <el-icon
+            class="pagination--sizes-step"
+            :class="{ 'is-disabled': !canPageSizePrev }"
+            :title="prevPageSizeTitle"
+            @click.stop="handlePageSizePrev"
+          >
             <Minus />
           </el-icon>
           <div>
-            {{ `${modelValue.pageSize || 0} 条/${isStream ? '次' : '页'}` }}
+            {{ `${modelValue.pageSize || 0} 条/${pageSizeUnit}` }}
           </div>
-          <el-icon @click.stop="handlePageSizeNext">
+          <el-icon
+            class="pagination--sizes-step"
+            :class="{ 'is-disabled': !canPageSizeNext }"
+            :title="nextPageSizeTitle"
+            @click.stop="handlePageSizeNext"
+          >
             <Plus />
           </el-icon>
         </div>
@@ -436,6 +480,19 @@
 
       &.is-disabled {
         background: var(--el-disabled-bg-color);
+      }
+
+      // 步进按钮到头时置灰并改光标。这里不能用 pointer-events: none，
+      // 否则原生 title 也 hover 不出来，用户就看不到相邻档位的每页条数
+      .pagination--sizes-step {
+        &.is-disabled {
+          cursor: not-allowed;
+          color: var(--el-pagination-button-disabled-color);
+
+          &:hover {
+            color: var(--el-pagination-button-disabled-color);
+          }
+        }
       }
     }
 
