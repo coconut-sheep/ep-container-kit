@@ -4,6 +4,8 @@
   import {
     FORM_CONTAINER_PROVIDE_KEYS,
     FORM_CONTAINER_PROVIDER,
+    FORM_ITEM_PROVIDER,
+    FORM_ITEM_PROVIDER_KEYS,
   } from '@ep-container-kit/components/form-container';
   import {
     TABLE_CONTAINER_PROVIDE_KEYS,
@@ -56,6 +58,17 @@
     handleProvideValue(
       () => mergedProps.value.formContainer || {},
       FORM_CONTAINER_PROVIDE_KEYS,
+    ),
+  );
+
+  /**
+   * 提供 FormItem 组件的 provide 属性
+   */
+  provide(
+    FORM_ITEM_PROVIDER,
+    handleProvideValue(
+      () => mergedProps.value.formContainer || {},
+      FORM_ITEM_PROVIDER_KEYS,
     ),
   );
 

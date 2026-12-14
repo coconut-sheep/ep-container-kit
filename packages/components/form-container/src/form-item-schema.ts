@@ -5,6 +5,7 @@ import type {
   BaseDefaultPropsSource,
 } from '@ep-container-kit/types';
 import { buildComponentName } from '@ep-container-kit/constants';
+import type { FormContainerProps } from '@ep-container-kit/components/form-container';
 
 export const COMPONENT_NAME = buildComponentName('FormItemSchema');
 
@@ -26,7 +27,14 @@ export type FormItemSchemaProps<T extends AnyRecord = AnyRecord> = {
    * schema配置
    */
   schema: FormContainerItem<T>[];
-};
+} & Pick<
+  FormContainerProps,
+  | 'labelPosition'
+  | 'labelWidth'
+  | 'labelSuffix'
+  | 'itemMinWidth'
+  | 'itemMaxWidth'
+>;
 
 /**
  * FormItemSchema的Item类型

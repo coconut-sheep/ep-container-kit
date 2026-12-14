@@ -1,11 +1,18 @@
 <script setup lang="ts">
-  import { computed, h, inject, useAttrs, useSlots } from 'vue';
-  import { ElFormItem } from 'element-plus';
-  import type { AnyRecord, AnyValue, BaseSlots } from '@ep-container-kit/types';
   import {
-    FORM_CONTAINER_PROVIDE_KEYS,
-    FORM_CONTAINER_PROVIDER,
-    type FormContainerProvideConfig,
+    computed,
+    type CSSProperties,
+    h,
+    inject,
+    useAttrs,
+    useSlots,
+  } from 'vue';
+  import { ElFormItem } from 'element-plus';
+  import type { AnyValue, BaseSlots } from '@ep-container-kit/types';
+  import {
+    FORM_ITEM_PROVIDER,
+    FORM_ITEM_PROVIDER_KEYS,
+    type FormItemProvideConfig,
   } from './provide';
   import {
     buildPropsDefaultValues,
@@ -13,6 +20,7 @@
     defineProp,
     filterNullishProps,
     handleInjectValue,
+    isNumber,
     isUndefined,
     omitEntryProps,
     toSizeValue,
@@ -43,9 +51,9 @@
   const slots = useSlots();
   const attrs = useAttrs();
 
-  const _inject = buildProviderInject<FormContainerProvideConfig>(
+  const _inject = buildProviderInject<FormItemProvideConfig>(
     inject,
-    FORM_CONTAINER_PROVIDER,
+    FORM_ITEM_PROVIDER,
   );
 
   const defaultProps = buildPropsDefaultValues<FormItemProps>(
@@ -54,21 +62,11 @@
   const mergedProps = computed<FormItemProps>(() => {
     const definedProps = filterNullishProps(props);
 
-    // 上层注入的props
     const injectProps = handleInjectValue({
       injectValue: _inject,
-      defaultValue: (defaultProps.itemProps ||
-        {}) as FormContainerProvideConfig,
-      componentValue: (definedProps.itemProps ||
-        {}) as FormContainerProvideConfig,
-      propList: FORM_CONTAINER_PROVIDE_KEYS.filter((key) => {
-        return [
-          'labelPosition',
-          'labelWidth',
-          'itemMinWidth',
-          'itemMaxWidth',
-        ].includes(key);
-      }),
+      defaultValue: defaultProps.itemProps || {},
+      componentValue: definedProps.itemProps || {},
+      propList: FORM_ITEM_PROVIDER_KEYS,
     });
 
     return {
@@ -86,9 +84,11 @@
    * 组件使用的props配置
    */
   const formItemProps = computed(() => {
+    const { col } = mergedProps.value;
+
     const _class: string[] = [];
-    if (mergedProps.value.col) {
-      _class.push(`column-${mergedProps.value.col}`);
+    if (col && isNumber(col)) {
+      _class.push(`column-${col}`);
     }
 
     // el-form-item组件的props配置
@@ -114,6 +114,7 @@
    * 组件使用的默认插槽
    */
   const defaultSlots = computed(() => {
+    const { itemSlots } = mergedProps.value;
     const _defaultSlots: BaseSlots = {};
 
     // 通过配置生成的默认插槽
@@ -123,8 +124,8 @@
     }
 
     // 使用配置属性提供的默认插槽
-    if (mergedProps.value.itemSlots?.default) {
-      _defaultSlots['default'] = mergedProps.value.itemSlots.default;
+    if (itemSlots?.default) {
+      _defaultSlots['default'] = itemSlots.default;
     }
 
     // 使用模板语法传入的默认插槽
@@ -148,7 +149,7 @@
    * v-show效果实现
    * @description visible默认值处理
    */
-  const vShowStyle = computed<AnyRecord>(() => {
+  const vShowStyle = computed<CSSProperties>(() => {
     const _isVisible = isUndefined(mergedProps.value.visible)
       ? true
       : mergedProps.value.visible;
@@ -159,9 +160,9 @@
    * 表单项的宽度样式
    * @description 根据itemProps.itemMinWidth/itemMaxWidth生成
    */
-  const widthStyle = computed<AnyRecord>(() => {
+  const widthStyle = computed<CSSProperties>(() => {
     const itemProps = mergedProps.value.itemProps;
-    const result: AnyRecord = {};
+    const result: CSSProperties = {};
     const minWidth = toSizeValue(itemProps?.itemMinWidth);
     if (minWidth) {
       result.minWidth = minWidth;
@@ -176,7 +177,7 @@
   /**
    * ElFormItem的style
    */
-  const formItemStyle = computed<AnyRecord>(() => {
+  const formItemStyle = computed<CSSProperties>(() => {
     return {
       ...vShowStyle.value,
       ...formItemProps.value.itemProps?.style,
@@ -188,7 +189,9 @@
    * ElFormItem的class
    */
   const formItemClass = computed<string>(() => {
-    return ['form-item', formItemProps.value.class || ''].join(' ');
+    const _class: string[] = formItemProps.value.class?.split(' ') || [];
+    _class.push('form-item');
+    return [...new Set(_class)].join(' ');
   });
 
   /**

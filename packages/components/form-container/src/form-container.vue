@@ -11,18 +11,22 @@
   import { ElForm, type FormInstance, type FormItemProp } from 'element-plus';
   import type { AnyRecord } from '@ep-container-kit/types';
   import {
-    FORM_CONTAINER_PROVIDE_KEYS,
     FORM_CONTAINER_PROVIDER,
+    FORM_CONTAINER_PROVIDE_KEYS,
+    FORM_ITEM_PROVIDER,
+    FORM_ITEM_PROVIDER_KEYS,
     type FormContainerProvideConfig,
   } from './provide';
   import {
     buildPropsDefaultValues,
     buildProviderInject,
     filterNullishProps,
+    getPropsKeys,
     getRefExpose,
     handleInjectValue,
     handleProvideValue,
     isArray,
+    omitEntryProps,
     pickEntryProps,
   } from '@ep-container-kit/utils';
   import {
@@ -91,22 +95,22 @@
     };
   });
 
-  /**
-   * 将合并后的表单配置继续提供给下层组件
-   */
   provide(
-    FORM_CONTAINER_PROVIDER,
-    handleProvideValue(() => mergedProps.value, FORM_CONTAINER_PROVIDE_KEYS),
+    FORM_ITEM_PROVIDER,
+    handleProvideValue(() => mergedProps.value, FORM_ITEM_PROVIDER_KEYS),
   );
 
   /**
    * 传递给 el-form 的 props
    */
   const formContainerProps = computed(() => {
-    return pickEntryProps(
-      mergedProps.value as AnyRecord,
-      Object.keys(ElForm.props ?? {}),
-    );
+    return {
+      ...pickEntryProps(
+        mergedProps.value as AnyRecord,
+        getPropsKeys(ElForm.props),
+      ),
+      ...omitEntryProps(attrs, ['model']),
+    };
   });
 
   const formContainerRef = useTemplateRef<FormInstance>('formContainerRef');
@@ -147,7 +151,7 @@
   <el-form
     ref="formContainerRef"
     class="form-container"
-    v-bind="{ ...attrs, ...formContainerProps }"
+    v-bind="formContainerProps"
     :class="formContainerClass"
     :model="sourceData"
     @submit.prevent="handleFormSubmit"
@@ -160,11 +164,11 @@
         :schema="mergedProps.schema!"
       >
         <template
-          v-for="(slotFn, slotName) in slots"
+          v-for="(slot, slotName) in slots"
           :key="slotName"
           #[slotName]="scope"
         >
-          <Component :is="slotFn" v-bind="scope" />
+          <Component :is="slot" v-bind="scope" />
         </template>
       </FormItemSchema>
     </slot>

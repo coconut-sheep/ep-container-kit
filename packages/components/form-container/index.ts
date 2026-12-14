@@ -61,6 +61,8 @@ export {
   type FormContainerProvideConfig,
   FORM_CONTAINER_PROVIDER,
   FORM_CONTAINER_PROVIDE_KEYS,
+  FORM_ITEM_PROVIDER,
+  FORM_ITEM_PROVIDER_KEYS,
 } from './src/provide';
 
 export default CkFormContainer;

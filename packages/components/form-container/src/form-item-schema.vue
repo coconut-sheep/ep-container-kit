@@ -9,19 +9,30 @@
   import {
     computed,
     h,
+    inject,
+    provide,
     ref,
+    useAttrs,
     useSlots,
     watch,
     type WritableComputedRef,
   } from 'vue';
   import {
     buildPropsDefaultValues,
+    buildProviderInject,
     filterNullishProps,
+    handleInjectValue,
+    handleProvideValue,
     hasProp,
     omitEntryProps,
   } from '@ep-container-kit/utils';
   import FormItem from './form-item.vue';
   import { handleFormItemProp } from './utils';
+  import {
+    FORM_ITEM_PROVIDER,
+    FORM_ITEM_PROVIDER_KEYS,
+    type FormItemProvideConfig,
+  } from './provide.ts';
 
   defineOptions({
     name: COMPONENT_NAME,
@@ -40,16 +51,35 @@
     COMPONENT_DEFAULT_PROPS_HOLDER,
   );
   const slots = useSlots();
+  const attrs = useAttrs();
+
+  const _inject = buildProviderInject<FormItemProvideConfig>(
+    inject,
+    FORM_ITEM_PROVIDER,
+  );
 
   const defaultProps = buildPropsDefaultValues<FormItemSchemaProps>(
     COMPONENT_DEFAULT_PROPS,
   );
   const mergedProps = computed<FormItemSchemaProps<T>>(() => {
+    const definedProps = filterNullishProps(props);
+
     return {
       ...defaultProps,
-      ...filterNullishProps(props),
-    } as FormItemSchemaProps<T>;
+      ...definedProps,
+      ...handleInjectValue({
+        injectValue: _inject,
+        defaultValue: defaultProps,
+        componentValue: definedProps,
+        propList: FORM_ITEM_PROVIDER_KEYS,
+      }),
+    };
   });
+
+  provide(
+    FORM_ITEM_PROVIDER,
+    handleProvideValue(() => mergedProps.value, FORM_ITEM_PROVIDER_KEYS),
+  );
 
   // 非法prop（空prop / sourceData中不存在的prop）集中告警，仅在schema prop集合变化时触发一次
   watch(
@@ -147,6 +177,7 @@
           'onUpdate:modelValue': (val: AnyValue) => {
             modelRef.value = val;
           },
+          ...attrs,
         },
         {
           ...omitEntryProps(slots, ['default', defaultSlotName]),
