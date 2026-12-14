@@ -39,11 +39,15 @@
     };
   });
 
-  /**
-   * 内容区尺寸
-   * @description `fullHeight` 优先；尺寸值统一交给 `toSizeValue` 归一化，
-   * 数字补 `px`，带单位的字符串原样透传，非法值直接忽略
-   */
+  const contentClass = computed(() => {
+    const result: string[] = [];
+    if (mergedProps.value.transparent) {
+      result.push('page-content--transparent');
+    }
+
+    return [...new Set(result)].join(' ');
+  });
+
   const contentStyle = computed<CSSProperties>(() => {
     const result: CSSProperties = {};
 
@@ -70,7 +74,12 @@
 </script>
 
 <template>
-  <div class="page-content" v-bind="attrs" :style="contentStyle">
+  <div
+    class="page-content"
+    v-bind="attrs"
+    :class="contentClass"
+    :style="contentStyle"
+  >
     <div
       v-if="slots.header || mergedProps.title || mergedProps.showBack"
       class="page-content--header"
@@ -118,6 +127,10 @@
     border-radius: 12px;
     background: var(--el-bg-color, #ffffff);
     box-shadow: var(--el-box-shadow);
+
+    &.page-content--transparent {
+      background: transparent;
+    }
 
     .page-content--header {
       display: flex;

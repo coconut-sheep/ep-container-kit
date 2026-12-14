@@ -495,10 +495,10 @@ enumValueProp / enumLabelProp
 | `showBack`    | `boolean`          | `false` | 是否显示返回按钮                                           |
 | `title`       | `string`           | `''`    | 标题文案；与 `header` 插槽并存时标题在左、插槽内容在右     |
 | `bodyClass`   | `string`           | `''`    | 内容区的额外 class，用于叠加工具类（如 `flex-column`）     |
-| `transparent` | `boolean`          | `false` | 内容区背景是否透明                                         |
-| `fullHeight`  | `boolean`          | `true`  | 内容区是否撑满父元素高度；为 `true` 时忽略 `height`        |
-| `width`       | `string \| number` | `''`    | 内容区宽度，数字按 `px` 处理，也可传 `'100%'`              |
-| `height`      | `string \| number` | `''`    | 内容区高度，数字按 `px` 处理；仅在 `fullHeight=false` 生效 |
+| `transparent` | `boolean`          | `false` | 组件背景是否透明                                           |
+| `fullHeight`  | `boolean`          | `true`  | 组件是否撑满父元素高度；为 `true` 时忽略 `height`          |
+| `width`       | `string \| number` | `''`    | 组件宽度，数字按 `px` 处理，也可传 `'100%'`                |
+| `height`      | `string \| number` | `''`    | 组件高度，数字按 `px` 处理；仅在 `fullHeight=false` 生效   |
 
 事件：`backClick` —— 点击返回按钮（或聚焦后按回车）时触发。
 

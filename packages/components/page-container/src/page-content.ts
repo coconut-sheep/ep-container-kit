@@ -30,43 +30,43 @@ export const COMPONENT_DEFAULT_PROPS: BaseDefaultPropsSource<PageContentProps> =
  */
 export interface PageContentProps {
   /**
-   * 背景是否透明
-   * @default false
+   * 标题文案
+   * @default ''
    */
-  transparent?: boolean;
+  title?: string;
   /**
    * 是否显示返回按钮
    * @default false
    */
   showBack?: boolean;
   /**
-   * 标题文案
-   * @default ''
+   * 背景是否透明
+   * @default false
    */
-  title?: string;
+  transparent?: boolean;
   /**
-   * 内容区的额外 class
-   * @default ''
-   */
-  bodyClass?: string;
-  /**
-   * 内容区是否撑满父元素高度
-   * @description 为 `true` 时忽略 `height`，内容区固定为 `100%`
+   * 组件是否撑满父元素高度
+   * @description 为 `true` 时忽略 `height`，固定为 `100%`
    * @default true
    */
   fullHeight?: boolean;
   /**
-   * 内容区宽度
+   * 组件宽度
    * @description 数字按 `px` 处理（`320` → `320px`），也可直接传带单位的字符串（`'100%'`）
    * @default ''
    */
   width?: string | number;
   /**
-   * 内容区高度
+   * 组件高度
    * @description 数字按 `px` 处理；仅在 `fullHeight` 为 `false` 时生效
    * @default ''
    */
   height?: string | number;
+  /**
+   * 内容区的额外 class
+   * @default ''
+   */
+  bodyClass?: string;
 }
 
 /**
