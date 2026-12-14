@@ -171,7 +171,7 @@
   <div class="detail-container" v-bind="attrs" :style="containerStyle">
     <div
       v-if="mergedProps.title || slots.header"
-      class="detail-container--header"
+      class="detail-container--header title-left-border"
       :class="mergedProps.titleClass"
     >
       <slot name="header" :title="mergedProps.title">

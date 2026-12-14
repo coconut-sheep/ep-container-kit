@@ -111,6 +111,9 @@
       display: flex;
       flex-direction: column;
       overflow: auto;
+      padding: 10px;
+      border: var(--el-border);
+      border-radius: var(--el-border-radius-base);
     }
   }
 </style>

@@ -1,4 +1,5 @@
-@for $index from 1 through 100 {
+$indexMax: 100;
+@for $index from 1 through $indexMax {
   // 弹性布局
   .flex-#{$index} {
     flex: $index;
@@ -6,7 +7,7 @@
 
   // 宽度
   .width-#{$index} {
-    @if $index == 100 {
+    @if $index == $indexMax {
       width: 100% !important;
     } @else {
       width: calc($index * 1% - var(--flex-column-gap, 0px)) !important;
@@ -47,13 +48,14 @@
 }
 
 // column 栅格布局
-@for $column from 1 through 24 {
+$columnMax: 24;
+@for $column from 1 through $columnMax {
   // 宽度占比
-  $value: calc($column / 24) * 100;
+  $value: calc($column / $columnMax) * 100;
 
   // 宽度占比 用以代替el-row el-col
   .column-#{$column} {
-    @if $column == 24 {
+    @if $column == $columnMax {
       width: 100% !important;
     } @else {
       width: calc($value * 1% - var(--flex-column-gap, 0px)) !important;
@@ -339,7 +341,7 @@ $valueMaxRange: calc($valueMaxLimit / $space);
     width: 4px;
     height: 1.2em;
     content: '';
-    background-color: var(--primary-color);
+    background-color: var(--el-color-primary);
     margin: auto 5px auto 0;
   }
 }
