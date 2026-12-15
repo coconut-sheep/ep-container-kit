@@ -2,7 +2,7 @@ import { localeContextKey, useLocale } from 'element-plus';
 import type { Language } from 'element-plus/es/locale';
 import zhCn from 'element-plus/es/locale/lang/zh-cn';
 import { computed, inject, ref, type ComputedRef } from 'vue';
-import { dictionaries, epKeys, resolveName } from './dictionaries';
+import { dictionaries, epKeys, resolveName } from './registry';
 import type { CkLocaleMessages, CkLocaleName, CkNamespace } from './types';
 
 /**

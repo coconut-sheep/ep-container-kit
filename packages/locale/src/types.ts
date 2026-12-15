@@ -12,7 +12,7 @@ export type CkLocaleName = 'zh-cn' | 'en';
  *
  * @description Element Plus 已提供对应词条时（如 `pagination.total`），
  * 直接复用其词典，不在这里重复定义；这里只收录 EP 没有的自研文案。
- * 新增组件时在此加一个命名空间，TypeScript 会要求 `zh-cn.ts` / `en.ts` 同步补齐。
+ * 新增组件时在此加一个命名空间，TypeScript 会要求 `lang/` 下的各语言词典同步补齐。
  */
 export interface CkLocaleMessages {
   /**

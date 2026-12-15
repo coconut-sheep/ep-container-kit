@@ -1,4 +1,4 @@
-import type { CkLocaleMessages } from './types';
+import type { CkLocaleMessages } from '../types';
 
 /**
  * 中文简体词典（默认语言）。

@@ -1,5 +1,5 @@
-import en from './en';
-import zhCn from './zh-cn';
+import en from './lang/en';
+import zhCn from './lang/zh-cn';
 import type { CkLocaleMessages, CkLocaleName } from './types';
 
 /**
