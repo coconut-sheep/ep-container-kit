@@ -12,6 +12,7 @@
     buildPropsDefaultValues,
     filterNullishProps,
   } from '@ep-container-kit/utils';
+  import { useCkLocale } from '@ep-container-kit/locale';
 
   defineOptions({
     name: COMPONENT_NAME,
@@ -24,6 +25,7 @@
   );
   const emits = defineEmits<PaginationLoadMoreEmitsTuple>();
   const attrs = useAttrs();
+  const { t } = useCkLocale('pagination');
 
   const defaultProps = buildPropsDefaultValues<PaginationLoadMoreProps>(
     COMPONENT_DEFAULT_PROPS,
@@ -67,7 +69,7 @@
     <el-button
       :disabled="mergedProps.disabled || !loadMoreAble"
       :loading="mergedProps.loading"
-      :title="loadMoreAble ? '加载更多' : '没有更多了'"
+      :title="loadMoreAble ? t('loadMore') : t('noMore')"
       link
       @click.stop="handleClick"
     >
@@ -75,7 +77,7 @@
         <BottomRight />
       </el-icon>
     </el-button>
-    <div class="pagination-loadmore--total" title="已加载 / 总数量">
+    <div class="pagination-loadmore--total" :title="t('loadedOfTotal')">
       <span>{{ mergedProps.loaded }}</span>
       <span aria-hidden="true">/</span>
       <span>{{ mergedProps.total }}</span>

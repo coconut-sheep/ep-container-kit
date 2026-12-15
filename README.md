@@ -378,6 +378,42 @@ enumValueProp / enumLabelProp
 
 `CkConfigProvider` 本身就是一个 `el-config-provider`，其余属性（`size`、`locale`、`zIndex` 等）会原样透传。
 
+### 国际化
+
+组件库文案由 `CkConfigProvider` 的 `locale` 驱动，与 Element Plus 共用同一个语言源：
+
+```vue
+<script setup lang="ts">
+import zhCn from 'element-plus/es/locale/lang/zh-cn';
+import en from 'element-plus/es/locale/lang/en';
+import { ref } from 'vue';
+
+const locale = ref(zhCn);
+// 切换：locale.value = en;
+</script>
+
+<template>
+  <CkConfigProvider :locale="locale">
+    <router-view />
+  </CkConfigProvider>
+</template>
+```
+
+切换 `locale` 时，Element Plus 组件与组件库自研文案（如分页的「加载更多」「没有更多了」）会同步切换，不需要额外配置。
+
+**语言支持范围：目前仅支持 `zh-cn`（中文简体）与 `en`（英文），默认中文。** 未收录的语言一律回退到中文。文案取值分两路：Element Plus 已提供的词条（如分页的「共 N 条」「条/页」）直接复用 EP 词典；其余自研词条由组件库维护，按 `zh-cn` / `en` 两份词典加载。
+
+需要自定义文案时，用 `useCkLocale` 按命名空间读取：
+
+```ts
+import { useCkLocale } from 'ep-container-kit';
+
+const { t, te, name } = useCkLocale('pagination');
+// t('loadMore')            组件库自研文案
+// te('total', { total })   复用 Element Plus 词条
+// name.value               'zh-cn' | 'en'
+```
+
 ---
 
 ## 5. 表单：Form

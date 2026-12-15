@@ -22,6 +22,7 @@
     pickEntryProps,
   } from '@ep-container-kit/utils';
   import { ArrowLeft, ArrowRight, Minus, Plus } from '@element-plus/icons-vue';
+  import { useCkLocale } from '@ep-container-kit/locale';
 
   defineOptions({
     name: COMPONENT_NAME,
@@ -52,6 +53,9 @@
       ...definedProps,
     };
   });
+
+  // 国际化文案：total / pagesize 复用 EP 词典，其余读组件库自建词典
+  const { t, te } = useCkLocale('pagination');
 
   const mergedAttrs = computed(() => {
     return omitEntryProps(attrs, INVALID_PROPS);
@@ -191,25 +195,26 @@
     );
   });
 
-  // hover 提示显示相邻档位的每页条数，与中间展示的单位保持一致
-  const pageSizeUnit = computed(() => {
-    return isStream.value ? '次' : '页';
+  // hover 提示显示相邻档位的每页条数，与中间展示的单位保持一致。
+  // 分页形态复用 EP 的 pagesize（条/页）；流式形态用组件库的「条/次」
+  const pageSizeSuffix = computed(() => {
+    return isStream.value ? t('timesUnit') : te('pagesize');
   });
   const prevPageSizeTitle = computed(() => {
     if (pageSizeIndex.value < 1) {
-      return '没有更小的每页条数';
+      return t('noSmallerPageSize');
     }
 
-    return `${modelValue.value.pageSizes[pageSizeIndex.value - 1]} 条/${pageSizeUnit.value}`;
+    return `${modelValue.value.pageSizes[pageSizeIndex.value - 1]} ${pageSizeSuffix.value}`;
   });
   const nextPageSizeTitle = computed(() => {
     const { pageSizes } = modelValue.value;
 
     if (pageSizeIndex.value < 0 || pageSizeIndex.value >= pageSizes.length - 1) {
-      return '没有更大的每页条数';
+      return t('noLargerPageSize');
     }
 
-    return `${modelValue.value.pageSizes[pageSizeIndex.value + 1]} 条/${pageSizeUnit.value}`;
+    return `${modelValue.value.pageSizes[pageSizeIndex.value + 1]} ${pageSizeSuffix.value}`;
   });
 
   // 上一个pageSize
@@ -374,7 +379,7 @@
             'is-disabled': !isOperable,
           }"
         >
-          {{ `共 ${modelValue.total} 条` }}
+          {{ te('total', { total: modelValue.total }) }}
         </div>
         <div
           v-if="item === 'sizes'"
@@ -382,7 +387,7 @@
           :class="{
             'is-disabled': !isOperable,
           }"
-          :title="isStream ? '单次加载数量' : ''"
+          :title="isStream ? t('perLoad') : ''"
         >
           <el-icon
             class="pagination--sizes-step"
@@ -393,7 +398,7 @@
             <Minus />
           </el-icon>
           <div>
-            {{ `${modelValue.pageSize || 0} 条/${pageSizeUnit}` }}
+            {{ `${modelValue.pageSize || 0} ${pageSizeSuffix}` }}
           </div>
           <el-icon
             class="pagination--sizes-step"

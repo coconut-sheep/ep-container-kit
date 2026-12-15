@@ -13,6 +13,9 @@ export * from '@ep-container-kit/components';
 export * from '@ep-container-kit/utils';
 export * from '@ep-container-kit/constants';
 
+// 国际化的 composable、词典与类型（useCkLocale、CkLocaleName 等）
+export * from '@ep-container-kit/locale';
+
 // 公共类型
 export * from '@ep-container-kit/types';
 

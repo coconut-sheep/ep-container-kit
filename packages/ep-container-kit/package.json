@@ -60,6 +60,7 @@
   "devDependencies": {
     "@ep-container-kit/components": "workspace:*",
     "@ep-container-kit/constants": "workspace:*",
+    "@ep-container-kit/locale": "workspace:*",
     "@ep-container-kit/styles": "workspace:*",
     "@ep-container-kit/types": "workspace:*",
     "@ep-container-kit/utils": "workspace:*",

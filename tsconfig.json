@@ -33,6 +33,8 @@
       ],
       "@ep-container-kit/constants": ["./packages/constants"],
       "@ep-container-kit/constants/*": ["./packages/constants/*"],
+      "@ep-container-kit/locale": ["./packages/locale"],
+      "@ep-container-kit/locale/*": ["./packages/locale/*"],
       "@ep-container-kit/types": ["./packages/types"],
       "@ep-container-kit/types/*": ["./packages/types/*"],
       "@ep-container-kit/utils": ["./packages/utils"],
