@@ -370,7 +370,7 @@ describe('CkPagination 流式加载', () => {
 
 describe('CkPagination 国际化', () => {
   /**
-   * 用 ElConfigProvider 包裹 CkPagination，验证 EP 组件与自研文案同步切换。
+   * 用 ElConfigProvider 包裹 CkPagination，验证组件库文案随语言同步切换。
    */
   const mountWithLocale = (locale: typeof en | typeof zhCn) => {
     const model = reactive(getDefaultPaginationConfig({ total: 100 }));
@@ -396,7 +396,7 @@ describe('CkPagination 国际化', () => {
     return mount(Parent, { global }).find('.pagination--total');
   };
 
-  it('无 Provider 时默认中文，total 复用 EP 词典', () => {
+  it('无 Provider 时默认中文，total 取组件库中文词典', () => {
     const { wrapper } = mountPagination({
       props: { compact: true },
       config: { total: 100 },
@@ -405,7 +405,7 @@ describe('CkPagination 国际化', () => {
     expect(wrapper.find('.pagination--total').text()).toBe('共 100 条');
   });
 
-  it('跟随 ElConfigProvider 的英文语言包，total 与自建词条同步切换', () => {
+  it('跟随 ElConfigProvider 的英文语言包，total 与其余词条同步切换', () => {
     expect(mountWithLocale(en).text()).toBe('Total 100');
   });
 
@@ -413,7 +413,7 @@ describe('CkPagination 国际化', () => {
     expect(mountWithLocale(zhCn).text()).toBe('共 100 条');
   });
 
-  it('自研词条随语言切换（loadMore 按钮 title）', () => {
+  it('组件库词条随语言切换（loadMore 按钮 title）', () => {
     const getLoadMoreTitle = (locale: typeof en | typeof zhCn) => {
       const model = reactive(
         getDefaultPaginationConfig({ total: 100, layout: ['loadMore'] }),

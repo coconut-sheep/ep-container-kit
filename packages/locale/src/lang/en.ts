@@ -8,6 +8,8 @@ import type { CkLocaleMessages } from '../types';
  */
 export default {
   pagination: {
+    total: 'Total {total}',
+    pageSize: '/page',
     loadMore: 'Load more',
     noMore: 'No more',
     loadedOfTotal: 'Loaded / Total',

@@ -54,8 +54,8 @@
     };
   });
 
-  // 国际化文案：total / pagesize 复用 EP 词典，其余读组件库自建词典
-  const { t, te } = useCkLocale('pagination');
+  // 国际化文案统一读组件库词典
+  const { t } = useCkLocale('pagination');
 
   const mergedAttrs = computed(() => {
     return omitEntryProps(attrs, INVALID_PROPS);
@@ -196,9 +196,9 @@
   });
 
   // hover 提示显示相邻档位的每页条数，与中间展示的单位保持一致。
-  // 分页形态复用 EP 的 pagesize（条/页）；流式形态用组件库的「条/次」
+  // 分页形态用「条/页」，流式形态用「条/次」
   const pageSizeSuffix = computed(() => {
-    return isStream.value ? t('timesUnit') : te('pagesize');
+    return isStream.value ? t('timesUnit') : t('pageSize');
   });
   const prevPageSizeTitle = computed(() => {
     if (pageSizeIndex.value < 1) {
@@ -379,7 +379,7 @@
             'is-disabled': !isOperable,
           }"
         >
-          {{ te('total', { total: modelValue.total }) }}
+          {{ t('total', { total: modelValue.total }) }}
         </div>
         <div
           v-if="item === 'sizes'"

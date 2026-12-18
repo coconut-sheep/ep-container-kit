@@ -8,17 +8,25 @@
 export type CkLocaleName = 'zh-cn' | 'en';
 
 /**
- * 组件库自研文案的契约：按组件命名空间分组。
+ * 组件库文案的契约：按组件命名空间分组。
  *
- * @description Element Plus 已提供对应词条时（如 `pagination.total`），
- * 直接复用其词典，不在这里重复定义；这里只收录 EP 没有的自研文案。
- * 新增组件时在此加一个命名空间，TypeScript 会要求 `lang/` 下的各语言词典同步补齐。
+ * @description 组件库的全部文案都在此定义，不复用 Element Plus 的词条，
+ * 避免与 EP 的词典键和插值变量耦合。新增组件时在此加一个命名空间，
+ * TypeScript 会要求 `lang/` 下的各语言词典同步补齐。
  */
 export interface CkLocaleMessages {
   /**
-   * CkPagination 的自研文案
+   * CkPagination 的文案
    */
   pagination: {
+    /**
+     * 总条数，含 `{total}` 占位符
+     */
+    total: string;
+    /**
+     * 每页条数的单位后缀，如「条/页」
+     */
+    pageSize: string;
     /**
      * 加载更多的按钮提示
      */

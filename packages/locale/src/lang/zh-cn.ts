@@ -8,6 +8,8 @@ import type { CkLocaleMessages } from '../types';
  */
 export default {
   pagination: {
+    total: '共 {total} 条',
+    pageSize: '条/页',
     loadMore: '加载更多',
     noMore: '没有更多了',
     loadedOfTotal: '已加载 / 总数量',

@@ -399,19 +399,19 @@ const locale = ref(zhCn);
 </template>
 ```
 
-切换 `locale` 时，Element Plus 组件与组件库自研文案（如分页的「加载更多」「没有更多了」）会同步切换，不需要额外配置。
+切换 `locale` 时，Element Plus 组件与组件库文案（如分页的「加载更多」「没有更多了」）会同步切换，不需要额外配置。
 
-**语言支持范围：目前仅支持 `zh-cn`（中文简体）与 `en`（英文），默认中文。** 未收录的语言一律回退到中文。文案取值分两路：Element Plus 已提供的词条（如分页的「共 N 条」「条/页」）直接复用 EP 词典；其余自研词条由组件库维护，按 `zh-cn` / `en` 两份词典加载。
+**语言支持范围：目前仅支持 `zh-cn`（中文简体）与 `en`（英文），默认中文。** 未收录的语言一律回退到中文。组件库的全部文案由自己的词典提供（按 `zh-cn` / `en` 两份词典加载），不复用 Element Plus 的词条，避免与 EP 的词典键和插值变量耦合。
 
-需要自定义文案时，用 `useCkLocale` 按命名空间读取：
+需要读取文案时，用 `useCkLocale` 按命名空间取：
 
 ```ts
 import { useCkLocale } from 'ep-container-kit';
 
-const { t, te, name } = useCkLocale('pagination');
-// t('loadMore')            组件库自研文案
-// te('total', { total })   复用 Element Plus 词条
-// name.value               'zh-cn' | 'en'
+const { t, name } = useCkLocale('pagination');
+// t('loadMore')               组件库文案
+// t('total', { total: 100 })  带 `{total}` 占位符的文案
+// name.value                  'zh-cn' | 'en'
 ```
 
 ---
