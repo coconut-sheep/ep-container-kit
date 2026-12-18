@@ -6,11 +6,7 @@
     type PaginationConfig,
   } from 'ep-container-kit';
 
-  /**
-   * 紧凑形态
-   * @description 布局声明与普通分页一字不差，`compact` 只替换渲染单元，
-   * 用于下拉面板、树节点这类空间受限的位置
-   */
+  // 紧凑形态，适合空间受限的位置
   const pagination = ref<PaginationConfig>(
     getDefaultPaginationConfig({ total: 120, pageSize: 20 }),
   );

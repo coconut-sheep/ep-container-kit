@@ -6,36 +6,35 @@
     type DetailItemProps,
   } from 'ep-container-kit';
 
-  type Order = {
+  type Activity = {
     id: string;
     status: string;
-    amount: number;
-    remark: string;
+    participants: number;
+    description: string;
   };
 
-  const order = ref<Order>({
-    id: 'ORD-20261210-001',
-    status: 'paid',
-    amount: 1280,
-    remark: '需要尽快发货',
+  const activity = ref<Activity>({
+    id: 'ACT-001',
+    status: 'ongoing',
+    participants: 128,
+    description: '这是一个示例活动',
   });
 
   const statusEnum = {
-    paid: { label: '已支付', value: 'paid' },
-    unpaid: { label: '未支付', value: 'unpaid' },
+    ongoing: { label: '进行中', value: 'ongoing' },
+    ended: { label: '已结束', value: 'ended' },
   };
 
   /**
-   * formatter 在字典/枚举查找之后调用
-   * @description next 是查找到的 dicItem / enumItem，prev 是原始 value；只返回字符串
+   * 自定义展示文本：prev 是原始值，next 是查找到的项；只返回字符串
    */
   const statusFormatter: DetailItemProps['formatter'] = (prev, next) => {
     const label = typeof next === 'object' && next !== null ? next.label : next;
     return `${String(label)}（${String(prev)}）`;
   };
 
-  const schema: DetailItemItem<Order>[] = [
-    { prop: 'id', label: '订单号' },
+  const schema: DetailItemItem<Activity>[] = [
+    { prop: 'id', label: '活动编号' },
     {
       prop: 'status',
       label: '状态',
@@ -47,27 +46,31 @@
       },
     },
     {
-      prop: 'amount',
-      label: '金额',
-      // 想返回 VNode 时用 slots.default，而不是 formatter
-      slots: { default: ({ next }) => h('span', `¥ ${String(next)}`) },
+      prop: 'participants',
+      label: '参与人数',
+      // 需要返回 VNode 时用 slots.default
+      slots: { default: ({ next }) => h('span', `${String(next)} 人`) },
     },
-    // render 优先级仅次于 hidden：命中后不再渲染 DetailItem，连 label 一起接管
+    // render 自定义整个详情项
     {
-      prop: 'remark',
-      label: '备注',
+      prop: 'description',
+      label: '活动描述',
       render: (data) =>
-        h('span', { style: 'color: var(--el-color-primary)' }, String(data.remark ?? '')),
+        h(
+          'span',
+          { style: 'color: var(--el-color-primary)' },
+          String(data.description ?? ''),
+        ),
     },
     { label: '隐藏字段', hidden: true },
   ];
 </script>
 
 <template>
-  <CkDetailItemSchema :source="order" :schema="schema">
-    <!-- slot_${prop} 优先级最高，接管该 prop 对应项的整个渲染 -->
+  <CkDetailItemSchema :source="activity" :schema="schema">
+    <!-- 自定义编号的显示 -->
     <template #slot_id>
-      <span>订单号由 slot_id 接管：{{ order.id }}</span>
+      <span>自定义编号：{{ activity.id }}</span>
     </template>
   </CkDetailItemSchema>
 </template>

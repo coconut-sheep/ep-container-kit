@@ -4,15 +4,15 @@
   const blocks = [
     {
       title: '概览',
-      text: 'CkPageContainer 铺满父级并承担滚动，CkPageContent 负责「标题栏 + 内容区」。',
+      text: '页面容器铺满父级，内容超出时由容器自身滚动。',
     },
     {
-      title: '资源用量',
-      text: '外层容器高度固定为 320px，内容超出时由 page-container 自身滚动，而不是撑破页面。',
+      title: '区块二',
+      text: '每块内容都由 page-content 提供标题栏与内容区。',
     },
     {
       title: '变更记录',
-      text: '多个 CkPageContent 之间用 row-gap 分隔，间距由外层 flex 容器统一控制。',
+      text: '多块内容按纵向排列，间距一致。',
     },
   ];
 </script>
@@ -33,14 +33,13 @@
 </template>
 
 <style scoped lang="scss">
-  // 给 page-container 一个确定高度，它才能接管滚动
   .page-container-basic {
     height: 320px;
     overflow: hidden;
     border: 1px solid var(--el-border-color);
     border-radius: 8px;
 
-    // page-container 默认横向排列，这里改成纵向堆叠多张 page-content
+    // 纵向排列多张 page-content
     &__inner {
       flex-direction: column;
       row-gap: 12px;

@@ -7,31 +7,30 @@
     type PaginationConfig,
   } from 'ep-container-kit';
 
-  type Asset = {
+  type User = {
     id: number;
+    date: string;
     name: string;
-    ip: string;
-    status: 'online' | 'offline';
+    address: string;
+    status: 'enabled' | 'disabled';
   };
 
-  const assets = ref<Asset[]>(
+  const users = ref<User[]>(
     Array.from({ length: 47 }, (_, index) => {
       const serial = String(index + 1).padStart(2, '0');
       return {
         id: index + 1,
-        name: `asset-${serial}`,
-        ip: `10.0.1.${index + 1}`,
-        status: index % 3 === 0 ? 'offline' : 'online',
+        date: '2016-05-03',
+        name: `${['Tom', 'Jerry', 'Alice', 'Bob'][index % 4]} ${serial}`,
+        address: 'No. 189, Grove St, Los Angeles',
+        status: index % 3 === 0 ? 'disabled' : 'enabled',
       };
     }),
   );
 
-  /**
-   * 分页配置即数据源
-   * @description `total` 是唯一的数据入口，总页数与越界夹取都由它推算
-   */
+  /** 分页配置，`total` 为数据总条数 */
   const pagination = ref<PaginationConfig>(
-    getDefaultPaginationConfig({ total: assets.value.length, pageSize: 10 }),
+    getDefaultPaginationConfig({ total: users.value.length, pageSize: 10 }),
   );
 
   /** 是否禁用整个分页器 */
@@ -43,13 +42,10 @@
   const currentRows = computed(() => {
     const { currentPage, pageSize } = pagination.value;
     const start = (currentPage - 1) * pageSize;
-    return assets.value.slice(start, start + pageSize);
+    return users.value.slice(start, start + pageSize);
   });
 
-  /**
-   * 页码或每页条数变更
-   * @description 事件在 `nextTick` 中派发，此时 `pagination` 已是最新值
-   */
+  // 页码或每页条数变更
   const handleChange = (config: PaginationConfig) => {
     lastChange.value = `第 ${config.currentPage} 页 / 每页 ${config.pageSize} 条`;
   };
@@ -64,15 +60,15 @@
     </div>
 
     <ElTable :data="currentRows" border stripe>
-      <ElTableColumn prop="name" label="名称" min-width="140" />
-      <ElTableColumn prop="ip" label="IP" min-width="140" />
+      <ElTableColumn prop="name" label="姓名" min-width="140" />
+      <ElTableColumn prop="address" label="地址" min-width="220" />
       <ElTableColumn label="状态" width="100">
         <template #default="{ row }">
           <ElTag
-            :type="row.status === 'online' ? 'success' : 'info'"
+            :type="row.status === 'enabled' ? 'success' : 'info'"
             size="small"
           >
-            {{ row.status === 'online' ? '在线' : '离线' }}
+            {{ row.status === 'enabled' ? '启用' : '停用' }}
           </ElTag>
         </template>
       </ElTableColumn>

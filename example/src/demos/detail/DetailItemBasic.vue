@@ -2,19 +2,13 @@
   import { CkDetailItem, ENUM_RAW_ITEM } from 'ep-container-kit';
   import type { DictItem, EnumItem } from 'ep-container-kit';
 
-  /**
-   * 枚举数据源
-   * @description key 用于匹配 value，项内的 label 用于显示
-   */
+  // 枚举数据源：key 匹配 value，项内的 label 用于显示
   const statusEnum: Record<string, EnumItem> = {
     enabled: { label: '启用', value: 'enabled', color: 'green' },
     disabled: { label: '停用', value: 'disabled', color: 'gray' },
   };
 
-  /**
-   * 字典加载方法
-   * @description 只负责按字典编码和值找到字典项，不负责取 label
-   */
+  // 字典加载方法：按字典编码和值返回字典项
   const dicLoader = (dicCode: string, value: unknown): DictItem => {
     const dict: Record<string, DictItem> = {
       male: { label: '男', value: 'male' },
@@ -26,7 +20,7 @@
 
 <template>
   <div class="detail-item-basic">
-    <CkDetailItem label="姓名" value="白泽" />
+    <CkDetailItem label="姓名" value="Tom" />
 
     <CkDetailItem
       label="状态"

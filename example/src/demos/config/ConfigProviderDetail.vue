@@ -8,33 +8,28 @@
   type Profile = {
     name: string;
     role: string;
-    department: string;
+    address: string;
     email: string;
   };
 
   const profile: Profile = {
-    name: '白泽',
+    name: 'Tom',
     role: '前端工程师',
-    department: '研发中心',
-    email: 'baize@example.com',
+    address: 'No. 189, Grove St, Los Angeles',
+    email: 'tom@example.com',
   };
 
-  /**
-   * labelWidth / labelPosition 取全局注入值
-   * @description 最后一项通过 `item.props.labelWidth` 覆盖为 140px，
-   * 优先级是「组件值 > 注入值 > 默认值」
-   */
   const schema: DetailItemItem<Profile>[] = [
     { prop: 'name', label: '姓名' },
     { prop: 'role', label: '岗位' },
-    { prop: 'department', label: '部门' },
+    { prop: 'address', label: '地址' },
     { prop: 'email', label: '邮箱', props: { labelWidth: '140px' } },
   ];
 </script>
 
 <template>
   <div class="config-detail">
-    <!-- detailContainer 的配置经 CkDetailContainer 转发到内部所有 CkDetailItem -->
+    <!-- 全局配置作用于所有详情项 -->
     <CkConfigProvider
       :detail-container="{ labelWidth: '96px', labelPosition: 'right' }"
     >
@@ -42,17 +37,7 @@
     </CkConfigProvider>
 
     <p class="config-detail__hint">
-      注入的
-      <code>labelWidth: 96px</code>
-      与
-      <code>labelPosition: right</code>
-      作用于所有项；仅「邮箱」一项在
-      <code>item.props</code>
-      中把
-      <code>labelWidth</code>
-      覆盖为
-      <code>140px</code>
-      —— 同一张详情页里能同时看到注入值与组件值的胜负。
+      全局配置让所有详情项的标签右对齐、宽 96px；邮箱一项单独设成了 140px。
     </p>
   </div>
 </template>

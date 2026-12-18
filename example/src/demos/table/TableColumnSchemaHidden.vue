@@ -7,32 +7,45 @@
     type TableColumnItem,
   } from 'ep-container-kit';
 
-  type Asset = {
+  type User = {
     id: number;
     name: string;
-    ip: string;
-    status: 'online' | 'offline';
+    address: string;
+    status: 'enabled' | 'disabled';
   };
 
-  const rows = ref<Asset[]>([
-    { id: 1, name: 'web-01', ip: '10.0.0.11', status: 'online' },
-    { id: 2, name: 'db-01', ip: '10.0.0.21', status: 'offline' },
-    { id: 3, name: 'cache-01', ip: '10.0.0.31', status: 'online' },
+  const rows = ref<User[]>([
+    {
+      id: 1,
+      name: 'Tom',
+      address: 'No. 189, Grove St, Los Angeles',
+      status: 'enabled',
+    },
+    {
+      id: 2,
+      name: 'Jerry',
+      address: 'No. 189, Grove St, Los Angeles',
+      status: 'disabled',
+    },
+    {
+      id: 3,
+      name: 'Alice',
+      address: 'No. 189, Grove St, Los Angeles',
+      status: 'enabled',
+    },
   ]);
 
   /** 是否隐藏「状态」列 */
   const hideStatus = ref(false);
 
   const columns = [
-    { prop: 'name', label: '名称', minWidth: 160 },
-    { prop: 'ip', label: 'IP', minWidth: 160 },
-    { prop: 'status', label: '状态', width: 110 },
-  ] satisfies TableColumnItem<Asset>[];
+    { prop: 'name', label: '姓名', minWidth: 120 },
+    { prop: 'address', label: '地址', minWidth: 220 },
+    { prop: 'status', label: '状态', width: 100 },
+  ] satisfies TableColumnItem<User>[];
 
   /**
-   * `hidden` 与 `v-if` 等价
-   * @description 为真的项不会被渲染成列，也不会作为属性传给 `ElTableColumn`，
-   * 因此 DOM 上不会出现 `hidden="true"` 这种脏属性
+   * `hidden` 为真的项不会被渲染成列
    */
   const visibleColumns = computed(() => {
     return columns.map((item) => {
@@ -55,7 +68,7 @@
       <ElTable :data="rows" height="100%" border>
         <CkTableColumnSchema :schema="visibleColumns">
           <template #default="{ row, column }">
-            {{ row[column.property as keyof Asset] }}
+            {{ row[column.property as keyof User] }}
           </template>
         </CkTableColumnSchema>
       </ElTable>

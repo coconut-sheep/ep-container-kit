@@ -7,76 +7,69 @@
     type TableColumnItem,
   } from 'ep-container-kit';
 
-  type Asset = {
+  type User = {
     id: number;
     name: string;
-    ip: string;
-    group: string;
-    status: 'online' | 'offline';
+    date: string;
+    address: string;
+    status: 'enabled' | 'disabled';
   };
 
-  const rows = ref<Asset[]>([
+  const rows = ref<User[]>([
     {
       id: 1,
-      name: 'web-01',
-      ip: '10.0.0.11',
-      group: '生产环境',
-      status: 'online',
+      name: 'Tom',
+      date: '2016-05-03',
+      address: 'No. 189, Grove St, Los Angeles',
+      status: 'enabled',
     },
     {
       id: 2,
-      name: 'db-01',
-      ip: '10.0.0.21',
-      group: '生产环境',
-      status: 'offline',
+      name: 'Jerry',
+      date: '2016-05-02',
+      address: 'No. 189, Grove St, Los Angeles',
+      status: 'disabled',
     },
     {
       id: 3,
-      name: 'cache-01',
-      ip: '10.0.0.31',
-      group: '测试环境',
-      status: 'online',
+      name: 'Alice',
+      date: '2016-05-04',
+      address: 'No. 189, Grove St, Los Angeles',
+      status: 'enabled',
     },
     {
       id: 4,
-      name: 'mq-01',
-      ip: '10.0.0.41',
-      group: '测试环境',
-      status: 'online',
+      name: 'Bob',
+      date: '2016-05-01',
+      address: 'No. 189, Grove St, Los Angeles',
+      status: 'enabled',
     },
   ]);
 
-  /**
-   * 列配置
-   * @description 用 `satisfies` 而不是类型标注：既能校验 `prop` 必须是 `Asset` 的键，
-   * 又不会把推断结果绑定到某个具体泛型上
-   */
+  // 列配置
   const columns = [
-    { prop: 'name', label: '名称', minWidth: 160 },
-    { prop: 'ip', label: 'IP', minWidth: 160 },
-    { prop: 'group', label: '分组', minWidth: 140 },
-    { prop: 'status', label: '状态', width: 110 },
-  ] satisfies TableColumnItem<Asset>[];
+    { prop: 'name', label: '姓名', minWidth: 100 },
+    { prop: 'date', label: '日期', minWidth: 120 },
+    { prop: 'address', label: '地址', minWidth: 220 },
+    { prop: 'status', label: '状态', width: 100 },
+  ] satisfies TableColumnItem<User>[];
 </script>
 
 <template>
   <CkTableContainer height="260">
     <ElTable :data="rows" height="100%" border>
-      <!--
-        columnProps 是「所有列共享」的那一份，
-        schema 项自身的属性优先级更高
-      -->
+      <!-- columnProps 提供所有列共享的属性 -->
       <CkTableColumnSchema
         :schema="columns"
         :column-props="{ align: 'center', showOverflowTooltip: true }"
       >
-        <!-- slot_${prop} 定向插槽只接管 prop 为 status 的那一列 -->
+        <!-- 自定义状态列的显示 -->
         <template #slot_status="{ row }">
           <ElTag
-            :type="row.status === 'online' ? 'success' : 'info'"
+            :type="row.status === 'enabled' ? 'success' : 'info'"
             size="small"
           >
-            {{ row.status === 'online' ? '在线' : '离线' }}
+            {{ row.status === 'enabled' ? '启用' : '停用' }}
           </ElTag>
         </template>
       </CkTableColumnSchema>

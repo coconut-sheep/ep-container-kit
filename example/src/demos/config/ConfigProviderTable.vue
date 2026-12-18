@@ -8,29 +8,43 @@
     type TableColumnItem,
   } from 'ep-container-kit';
 
-  type Asset = {
+  type User = {
     id: number;
     name: string;
-    ip: string;
-    status: 'online' | 'offline';
+    address: string;
+    status: 'enabled' | 'disabled';
   };
 
-  const rows = ref<Asset[]>([
-    { id: 1, name: 'web-01', ip: '10.0.0.11', status: 'online' },
-    { id: 2, name: 'db-01', ip: '10.0.0.21', status: 'offline' },
-    { id: 3, name: 'cache-01', ip: '10.0.0.31', status: 'online' },
+  const rows = ref<User[]>([
+    {
+      id: 1,
+      name: 'Tom',
+      address: 'No. 189, Grove St, Los Angeles',
+      status: 'enabled',
+    },
+    {
+      id: 2,
+      name: 'Jerry',
+      address: 'No. 189, Grove St, Los Angeles',
+      status: 'disabled',
+    },
+    {
+      id: 3,
+      name: 'Alice',
+      address: 'No. 189, Grove St, Los Angeles',
+      status: 'enabled',
+    },
   ]);
 
   const columns = [
-    { prop: 'name', label: '名称', minWidth: 160 },
-    { prop: 'ip', label: 'IP', minWidth: 160 },
-    { prop: 'status', label: '状态', width: 120 },
-  ] satisfies TableColumnItem<Asset>[];
+    { prop: 'name', label: '姓名', minWidth: 120 },
+    { prop: 'address', label: '地址', minWidth: 220 },
+    { prop: 'status', label: '状态', width: 100 },
+  ] satisfies TableColumnItem<User>[];
 </script>
 
 <template>
   <div class="config-table">
-    <!-- 注入的 align: right 会被组件自身 columnProps 的 align: center 整体覆盖 -->
     <CkConfigProvider
       :table-container="{ align: 'right', headerAlign: 'center' }"
     >
@@ -41,7 +55,7 @@
             :column-props="{ align: 'center' }"
           >
             <template #slot_status="{ row }">
-              {{ row.status === 'online' ? '在线' : '离线' }}
+              {{ row.status === 'enabled' ? '启用' : '停用' }}
             </template>
           </CkTableColumnSchema>
         </ElTable>
@@ -49,15 +63,9 @@
     </CkConfigProvider>
 
     <p class="config-table__hint">
-      注入的
-      <code>align: right</code>
-      被组件自身
+      全局配置统一设置列的对齐方式，组件上的
       <code>columnProps</code>
-      的
-      <code>align: center</code>
-      覆盖，而
-      <code>headerAlign</code>
-      没有在组件上重写， 于是按注入值生效——同一张表里能同时看到两级的胜负。
+      可以单独调整。
     </p>
   </div>
 </template>

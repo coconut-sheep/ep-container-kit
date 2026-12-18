@@ -7,11 +7,7 @@
     type PaginationConfig,
   } from 'ep-container-kit';
 
-  /**
-   * 紧凑 + 流式
-   * @description 两者相互独立：叠加后只剩 `sizes` 与 `loadMore`，
-   * 翻页单元与 `->` 一并被剔除，markup 与非紧凑的流式写法完全一致
-   */
+  // 紧凑形态 + 流式加载
   const pagination = ref<PaginationConfig>(
     getDefaultPaginationConfig({ total: 60, pageSize: 20 }),
   );

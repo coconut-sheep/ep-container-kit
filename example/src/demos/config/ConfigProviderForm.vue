@@ -6,32 +6,27 @@
     type FormContainerItem,
   } from 'ep-container-kit';
 
-  type ProjectForm = {
+  type ActivityForm = {
     name: string;
-    owner: string;
+    region: string;
     description: string;
   };
 
-  const form = ref<ProjectForm>({ name: '', owner: '', description: '' });
+  const form = ref<ActivityForm>({ name: '', region: '', description: '' });
 
-  /**
-   * 标签宽度默认取注入值
-   * @description 第二项用 `itemProps.labelWidth` 覆盖了注入值，
-   * 优先级是「组件值 > 注入值 > 默认值」
-   */
-  const schema: FormContainerItem<ProjectForm>[] = [
+  const schema: FormContainerItem<ActivityForm>[] = [
     {
       prop: 'name',
-      label: '项目名称',
+      label: '活动名称',
       type: 'input',
-      props: { placeholder: '继承注入的 labelWidth' },
+      props: { placeholder: '请输入活动名称' },
     },
     {
-      prop: 'owner',
-      label: '负责人',
+      prop: 'region',
+      label: '活动区域',
       type: 'input',
       itemProps: { labelWidth: '120px' },
-      props: { placeholder: '被 itemProps 覆盖为 120px' },
+      props: { placeholder: '请输入活动区域' },
     },
     {
       prop: 'description',
@@ -45,7 +40,7 @@
 </script>
 
 <template>
-  <!-- formContainer 的容器配置下发到 CkFormContainer，标签与宽度配置经 FORM_ITEM_PROVIDER 下发到内部所有 CkFormItem -->
+  <!-- 全局配置作用于表单内的所有项 -->
   <CkConfigProvider
     :form-container="{ labelWidth: '88px', labelPosition: 'right' }"
   >

@@ -3,56 +3,53 @@
   import { CkFormContainer, type FormContainerItem } from 'ep-container-kit';
 
   type QueryForm = {
-    keyword: string;
-    status: string;
-    owner: string;
-    beginDate: string;
+    name: string;
+    region: string;
+    type: string;
+    date: string;
     pageSize: number;
   };
 
   const form = ref<QueryForm>({
-    keyword: '',
-    status: '',
-    owner: '',
-    beginDate: '',
+    name: '',
+    region: '',
+    type: '',
+    date: '',
     pageSize: 20,
   });
 
-  /**
-   * 横向表单 + 栅格
-   * @description `col` 表示占 24 栅格中的几列，容器为横向 flex 且允许换行，
-   * 因此 `12 + 12` 占满一行、`8 + 8 + 8` 三个一行
-   */
+  // 横向表单 + 栅格，col 表示占 24 栅格中的几列
   const schema: FormContainerItem<QueryForm>[] = [
     {
-      prop: 'keyword',
-      label: '关键字',
+      prop: 'name',
+      label: '活动名称',
       type: 'input',
       col: 12,
-      props: { placeholder: '名称 / IP' },
+      props: { placeholder: '请输入活动名称' },
     },
     {
-      prop: 'status',
-      label: '状态',
+      prop: 'region',
+      label: '活动区域',
       type: 'select',
       col: 12,
       props: {
         placeholder: '全部',
         options: [
-          { label: '在线', value: 'online' },
-          { label: '离线', value: 'offline' },
+          { label: '区域一', value: 'shanghai' },
+          { label: '区域二', value: 'beijing' },
         ],
       },
     },
     {
-      prop: 'owner',
-      label: '负责人',
+      prop: 'type',
+      label: '活动形式',
       type: 'input',
       col: 8,
+      props: { placeholder: '请输入活动形式' },
     },
     {
-      prop: 'beginDate',
-      label: '创建日期',
+      prop: 'date',
+      label: '活动时间',
       type: 'datePicker',
       col: 8,
       props: {

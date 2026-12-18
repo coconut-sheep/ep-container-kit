@@ -4,9 +4,9 @@
   import { CkFormContainer, type FormContainerItem } from 'ep-container-kit';
 
   type SettingForm = {
-    role: string;
+    region: string;
     gender: string;
-    scopes: string[];
+    resources: string[];
     birthday: string;
     workTime: string;
     weight: number;
@@ -15,9 +15,9 @@
   };
 
   const form = ref<SettingForm>({
-    role: '',
+    region: '',
     gender: 'male',
-    scopes: [],
+    resources: [],
     birthday: '',
     workTime: '',
     weight: 50,
@@ -25,27 +25,23 @@
     themeColor: '#409eff',
   });
 
-  const ROLE_OPTIONS = [
-    { label: '管理员', value: 'admin' },
-    { label: '编辑', value: 'editor' },
-    { label: '访客', value: 'guest' },
+  const REGION_OPTIONS = [
+    { label: '区域一', value: 'shanghai' },
+    { label: '区域二', value: 'beijing' },
+    { label: '区域三', value: 'guangzhou' },
   ];
 
-  /**
-   * 各类内置 type 的写法
-   * @description `type` 决定落到哪个 Element Plus 组件上，组件特有的属性走 `props`，
-   * 需要子节点（`el-option`、`el-radio` 等）时用 `slots` 提供渲染函数
-   */
+  // 各类内置 type 的写法
   const schema: FormContainerItem<SettingForm>[] = [
     {
-      prop: 'role',
-      label: '角色',
+      prop: 'region',
+      label: '活动区域',
       type: 'select',
       col: 12,
-      props: { placeholder: '请选择角色' },
+      props: { placeholder: '请选择活动区域' },
       slots: {
         default: () => {
-          return ROLE_OPTIONS.map((item) => {
+          return REGION_OPTIONS.map((item) => {
             return h(ElOption, {
               key: item.value,
               label: item.label,
@@ -74,13 +70,13 @@
       },
     },
     {
-      prop: 'scopes',
-      label: '可用范围',
+      prop: 'resources',
+      label: '活动资源',
       type: 'checkboxGroup',
       col: 24,
       slots: {
         default: () => {
-          return ['读', '写', '导出'].map((item) => {
+          return ['资源一', '资源二', '资源三'].map((item) => {
             return h(ElCheckbox, { key: item, value: item }, () => {
               return item;
             });

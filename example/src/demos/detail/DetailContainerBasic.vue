@@ -5,30 +5,26 @@
     name: string;
     age: number;
     role: string;
-    department: string;
+    address: string;
     email: string;
     phone: string;
   };
 
   const profile: Profile = {
-    name: '白泽',
+    name: 'Tom',
     age: 28,
     role: '前端工程师',
-    department: '研发中心',
-    email: 'baize@example.com',
+    address: 'No. 189, Grove St, Los Angeles',
+    email: 'tom@example.com',
     phone: '138-0000-0000',
   };
 
-  /**
-   * 用 schema 描述要展示的键值对
-   * @description prop 指向数据源的同名属性；label 省略时由 attrs 或注入值补齐
-   * @description limit 控制每行列数，vertical 切换为纵向排列
-   */
+  // 用 schema 描述要展示的键值对
   const schema: DetailItemItem<Profile>[] = [
     { prop: 'name', label: '姓名' },
     { prop: 'age', label: '年龄' },
     { prop: 'role', label: '岗位' },
-    { prop: 'department', label: '部门' },
+    { prop: 'address', label: '地址' },
     { prop: 'email', label: '邮箱' },
     { prop: 'phone', label: '手机号' },
   ];

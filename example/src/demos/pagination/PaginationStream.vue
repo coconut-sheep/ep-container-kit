@@ -7,25 +7,18 @@
     type PaginationConfig,
   } from 'ep-container-kit';
 
-  /**
-   * 流式加载
-   * @description `stream` 会把 pager / prev / next / jumper / total 一并剔除，
-   * 由 `loadMore` 片段承载「加载更多 + 已加载 / 总数量」
-   */
+  // 流式加载：用「加载更多」按钮追加数据
   const pagination = ref<PaginationConfig>(
     getDefaultPaginationConfig({ total: 120, pageSize: 20 }),
   );
 
-  /** 已加载条数，由业务侧维护 */
+  /** 已加载条数 */
   const loaded = ref(20);
   const loading = ref(false);
 
   const lastChange = ref('');
 
-  /**
-   * 模拟一次追加加载
-   * @description 真实场景里这里是请求下一页再 push 到列表，这里只推进已加载条数
-   */
+  // 模拟一次追加加载
   const handleLoadMore = () => {
     if (loading.value) {
       return;

@@ -21,10 +21,7 @@
     remark: '',
   });
 
-  /**
-   * Schema 驱动整张表单
-   * @description `col` 走的是工具类 `column-x`，与 `el-col` 的 `span` 语义一致
-   */
+  // Schema 驱动整张表单
   const schema: FormContainerItem<AccountForm>[] = [
     {
       prop: 'username',
@@ -57,10 +54,7 @@
 
   const sourceJson = computed(() => JSON.stringify(form.value, null, 2));
 
-  /**
-   * 提交前手动校验
-   * @description 组件的实例方法直接透传 `ElForm`，`validate` 失败会抛出异常
-   */
+  // 提交前校验表单
   const handleSubmit = async () => {
     submitting.value = true;
     try {

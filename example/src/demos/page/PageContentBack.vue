@@ -10,7 +10,7 @@
   import { Back } from '@element-plus/icons-vue';
   import { CkPageContent } from 'ep-container-kit';
 
-  /** 是否用 back-icon 插槽替换默认返回图标（默认是 Element Plus 的 ArrowLeft） */
+  // 是否自定义返回图标
   const useCustomBackIcon = ref(false);
 
   const handleBack = () => {
@@ -20,7 +20,7 @@
 
 <template>
   <CkPageContent
-    title="资产详情"
+    title="用户详情"
     show-back
     :full-height="false"
     body-class="flex flex-column row-gap-10"
@@ -33,16 +33,17 @@
       </label>
     </template>
 
-    <!-- 存在该插槽时整体接管返回图标，不存在则由组件渲染内置图标 -->
     <template v-if="useCustomBackIcon" #back-icon>
       <ElIcon><Back /></ElIcon>
     </template>
 
     <ElDescriptions :column="2" border>
-      <ElDescriptionsItem label="名称">web-01</ElDescriptionsItem>
-      <ElDescriptionsItem label="IP">10.0.0.11</ElDescriptionsItem>
-      <ElDescriptionsItem label="分组">生产环境</ElDescriptionsItem>
-      <ElDescriptionsItem label="状态">在线</ElDescriptionsItem>
+      <ElDescriptionsItem label="姓名">Tom</ElDescriptionsItem>
+      <ElDescriptionsItem label="日期">2016-05-03</ElDescriptionsItem>
+      <ElDescriptionsItem label="地址">
+        No. 189, Grove St, Los Angeles
+      </ElDescriptionsItem>
+      <ElDescriptionsItem label="状态">启用</ElDescriptionsItem>
     </ElDescriptions>
   </CkPageContent>
 </template>

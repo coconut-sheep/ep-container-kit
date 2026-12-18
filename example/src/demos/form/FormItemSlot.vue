@@ -16,7 +16,7 @@
       prop: 'keyword',
       label: '关键字',
       type: 'input',
-      props: { placeholder: '由 type 生成的内置 input' },
+      props: { placeholder: '请输入关键字' },
     },
     {
       prop: 'score',
@@ -27,19 +27,16 @@
       prop: 'tags',
       label: '标签',
       type: 'input',
-      props: { placeholder: '没有定向插槽，回落到 type' },
+      props: { placeholder: '请输入标签' },
     },
   ];
 </script>
 
 <template>
   <CkFormContainer v-model="form" :schema="schema" vertical>
-    <!--
-      模板插槽名固定为 slot_${prop}：只要 prop 有效，它就会接管该表单项的默认插槽，
-      优先级高于 type 生成的组件，也高于 schema 里的 slots
-    -->
+    <!-- 自定义关键字与评分的控件 -->
     <template #slot_keyword>
-      <ElInput v-model="form.keyword" placeholder="slot_keyword 接管">
+      <ElInput v-model="form.keyword" placeholder="搜索关键字">
         <template #prepend>搜索</template>
       </ElInput>
     </template>

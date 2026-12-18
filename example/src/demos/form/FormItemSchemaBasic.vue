@@ -10,17 +10,13 @@
   };
 
   const profile = ref<Profile>({
-    nickname: '白泽',
+    nickname: 'Tom',
     gender: 'male',
     birthday: '',
     bio: '',
   });
 
-  /**
-   * 只负责「按 schema 渲染表单项」的容器
-   * @description 与 `CkFormContainer` 的区别：不自带 `el-form`，
-   * 因此可以放进任意已有的表单里，校验规则由外层表单统一接管
-   */
+  // 按 schema 渲染表单项
   const schema: FormContainerItem<Profile>[] = [
     {
       prop: 'nickname',

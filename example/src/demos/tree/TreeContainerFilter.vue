@@ -3,34 +3,34 @@
   import { ElInput, ElTree } from 'element-plus';
   import { CkTreeContainer, type TreeContainerFilter } from 'ep-container-kit';
 
-  type MenuNode = {
+  type TreeNode = {
     code: string;
     label: string;
-    children?: MenuNode[];
+    children?: TreeNode[];
   };
 
   const treeRef = ref<InstanceType<typeof ElTree>>();
 
-  const nodes = ref<MenuNode[]>([
+  const nodes = ref<TreeNode[]>([
     {
-      code: 'sys',
-      label: '系统管理',
+      code: '1',
+      label: '一级 1',
       children: [
-        { code: 'sys-user', label: '用户管理' },
-        { code: 'sys-role', label: '角色管理' },
+        { code: '1-1', label: '二级 1-1' },
+        { code: '1-2', label: '二级 1-2' },
       ],
     },
     {
-      code: 'biz',
-      label: '业务中心',
+      code: '2',
+      label: '一级 2',
       children: [
-        { code: 'biz-order', label: '订单管理' },
-        { code: 'biz-goods', label: '商品管理' },
+        { code: '2-1', label: '二级 2-1' },
+        { code: '2-2', label: '二级 2-2' },
       ],
     },
   ]);
 
-  // 自定义规则：节点名称（node.label）与编码（data.code）都能命中
+  // 按名称或编码过滤
   const filterMethod: TreeContainerFilter = (value, data, node) => {
     if (!value) {
       return true;
@@ -42,7 +42,7 @@
     );
   };
 
-  // filterAuto=false 时容器不自动过滤，由外部用自己的 ref 决定触发时机
+  // 由外部输入框控制过滤时机
   const externalKeyword = ref('');
   const handleExternalInput = (value: string) => {
     treeRef.value?.filter(value);
@@ -50,14 +50,10 @@
 </script>
 
 <template>
-  <!--
-    规则由容器给：filterMethod 经插槽的 filter 绑到 el-tree 的 filter-node-method。
-    时机由外部控：filterAuto=false，容器搜索框不自动触发，这里改用外部输入框调 ref.filter。
-  -->
   <div style="display: flex; flex-direction: column; row-gap: 10px">
     <ElInput
       v-model="externalKeyword"
-      placeholder="外部输入框：名称或编码都能搜"
+      placeholder="按名称或编码搜索"
       clearable
       @input="handleExternalInput"
     />

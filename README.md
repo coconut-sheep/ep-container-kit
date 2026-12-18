@@ -497,7 +497,7 @@ const { t, te, name } = useCkLocale('pagination');
 <template>
   <CkPageContainer>
     <!-- 列表页：标题在左，工具栏通过 #header 插槽放在右侧 -->
-    <CkPageContent v-if="!current" title="资产列表">
+    <CkPageContent v-if="!current" title="用户列表">
       <template #header>
         <el-input
           v-model="keyword"
@@ -511,12 +511,12 @@ const { t, te, name } = useCkLocale('pagination');
     <!-- 详情页：show-back 渲染内置返回箭头，点击后回到列表 -->
     <CkPageContent
       v-else
-      :title="`资产详情 - ${current.name}`"
+      :title="`用户详情 - ${current.name}`"
       show-back
       body-class="flex-column row-gap-10"
       @back-click="handleBack"
     >
-      <asset-detail :asset="current" />
+      <user-detail :user="current" />
     </CkPageContent>
   </CkPageContainer>
 </template>
@@ -588,21 +588,25 @@ const { t, te, name } = useCkLocale('pagination');
     getDefaultPaginationConfig,
   } from 'ep-container-kit';
 
-  type Asset = { name: string; ip: string; status: 'online' | 'offline' };
+  type User = {
+    name: string;
+    address: string;
+    status: 'enabled' | 'disabled';
+  };
 
-  const rows = ref<Asset[]>([]);
+  const rows = ref<User[]>([]);
 
-  // 用 satisfies 而不是类型标注：既校验 prop 是 Asset 的键，又不把 slots 带进推断结果
+  // 列配置
   const columns = [
-    { prop: 'name', label: '名称', minWidth: 160 },
-    { prop: 'ip', label: 'IP', minWidth: 140 },
+    { prop: 'name', label: '姓名', minWidth: 120 },
+    { prop: 'address', label: '地址', minWidth: 220 },
     { prop: 'status', label: '状态', width: 100 },
-  ] satisfies TableColumnItem<Asset>[];
+  ] satisfies TableColumnItem<User>[];
 
   const pagination = ref<PaginationConfig>(getDefaultPaginationConfig());
 
   const handleChange = async (config: PaginationConfig) => {
-    // change 在 nextTick 中派发，config 已是最新值
+    // 拿到最新的页码与每页条数后重新请求
     const res = await fetchList(config.currentPage, config.pageSize);
     rows.value = res.rows;
     pagination.value.total = res.total;
@@ -610,7 +614,7 @@ const { t, te, name } = useCkLocale('pagination');
 </script>
 
 <template>
-  <!-- 容器给出确定高度，ElTable 也 height="100%"，表格才会在内容区内滚动 -->
+  <!-- 固定高度，表格在内容区内滚动 -->
   <CkTableContainer height="100%">
     <ElTable :data="rows" height="100%">
       <CkTableColumnSchema
@@ -618,11 +622,11 @@ const { t, te, name } = useCkLocale('pagination');
         :column-props="{ align: 'center', showOverflowTooltip: true }"
       >
         <template #default="{ row, column }">
-          {{ row[column.property as keyof Asset] }}
+          {{ row[column.property as keyof User] }}
         </template>
         <template #slot_status="{ row }">
-          <ElTag :type="row.status === 'online' ? 'success' : 'info'">
-            {{ row.status === 'online' ? '在线' : '离线' }}
+          <ElTag :type="row.status === 'enabled' ? 'success' : 'info'">
+            {{ row.status === 'enabled' ? '启用' : '停用' }}
           </ElTag>
         </template>
       </CkTableColumnSchema>
@@ -707,10 +711,10 @@ schema 项 > columnProps > CkConfigProvider 注入 > ElTableColumn 自身默认�
 
   type Profile = { name: string; age: number; role: string; email: string };
   const profile = ref<Profile>({
-    name: '白泽',
+    name: 'Tom',
     age: 28,
     role: '前端工程师',
-    email: 'baize@example.com',
+    email: 'tom@example.com',
   });
 
   // prop 指向数据源的同名属性；每项自己的 DetailItem 配置写在 props 里
@@ -792,28 +796,29 @@ item.props > CkConfigProvider 的 detailContainer 注入 > 组件默认值
   import { CkDetailItem, ENUM_RAW_ITEM } from 'ep-container-kit';
 
   const statusEnum = {
-    paid: { label: '已支付', value: 'paid', color: 'green' },
-    pending: { label: '待支付', value: 'pending', color: 'orange' },
+    enabled: { label: '启用', value: 'enabled', color: 'green' },
+    disabled: { label: '停用', value: 'disabled', color: 'gray' },
   };
-  // 字典由 dicLoader 按需查找，组件本身不依赖任何 store
+  // 字典由调用方提供查询函数
+  const dict = { '1': { label: '启用', value: '1' } };
   const dicLoader = (dicCode: string, value: unknown) =>
-    dicStore.getItem(dicCode, value);
+    dict[value as string] ?? { label: String(value), value };
 </script>
 
 <template>
   <CkDetailItem
     label="状态"
     value="1"
-    dic-code="pay_status"
+    dic-code="sample_status"
     :dic-loader="dicLoader"
   />
 
-  <CkDetailItem label="支付状态" value="paid" :enum-source="statusEnum" />
+  <CkDetailItem label="状态" value="enabled" :enum-source="statusEnum" />
 
   <!-- ENUM_RAW_ITEM：拿到整个枚举项，配合插槽自己渲染 -->
   <CkDetailItem
-    label="支付状态"
-    value="paid"
+    label="状态"
+    value="enabled"
     :enum-source="statusEnum"
     :enum-label-prop="ENUM_RAW_ITEM"
   >
@@ -836,7 +841,7 @@ item.props > CkConfigProvider 的 detailContainer 注入 > 组件默认值
 - 返回值**限定为字符串**；需要返回 VNode 时请用 `default` 插槽
 
 ```vue
-<CkDetailItem label="支付状态" value="paid" :enum-source="statusEnum">
+<CkDetailItem label="状态" value="enabled" :enum-source="statusEnum">
   <template #default="{ next, prev }">
     <span class="status" :data-raw="prev">{{ next.label }}</span>
   </template>
@@ -869,7 +874,7 @@ item.props > CkConfigProvider 的 detailContainer 注入 > 组件默认值
   const pagination = ref<PaginationConfig>(getDefaultPaginationConfig());
 
   const handleChange = async (config: PaginationConfig) => {
-    // config 在 nextTick 中派发，此时已是最新值
+    // 拿到最新的页码与每页条数后重新请求
     const res = await fetchList(config.currentPage, config.pageSize);
     list.value = res.rows;
     pagination.value.total = res.total;
