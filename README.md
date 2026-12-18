@@ -349,7 +349,13 @@ const defaultProps = buildPropsDefaultValues<XxxProps>(COMPONENT_DEFAULT_PROPS);
 | `itemMinWidth`  | 表单项最小宽度                                            |
 | `itemMaxWidth`  | 表单项最大宽度                                            |
 
-配置分两层下发：`vertical` 等容器配置通过 `FORM_CONTAINER_PROVIDER` 下发到 `CkFormContainer`；`labelWidth` / `labelPosition` / `itemMinWidth` / `itemMaxWidth` 通过 `FORM_ITEM_PROVIDER` 下发到 `CkFormItem`，链路为 `CkConfigProvider` → `CkFormContainer` → `CkFormItemSchema` → `CkFormItem`。越靠近消费方的一层显式传入的值，优先级越高。
+配置分两层下发：`vertical` 等容器配置通过 `FORM_CONTAINER_PROVIDER` 下发到 `CkFormContainer`；`labelWidth` / `labelPosition` / `itemMinWidth` / `itemMaxWidth` 通过 `FORM_ITEM_PROVIDER` 下发到 `CkFormItem`，链路为 `CkConfigProvider` → `CkFormContainer` → `CkFormItemSchema` → `CkFormItem`。每一层都按同一条链合并取值，越靠近消费方、显式传入的值优先级越高：
+
+```text
+组件显式传入 > 注入值 > 组件默认值
+```
+
+例如 `CkFormItem` 的标签宽度，取值为 `item.props.labelWidth`（组件值）> `CkConfigProvider` 注入值 > 组件默认值；`item.props` 里没传某项时才会回落到注入值。
 
 ### tableContainer
 
@@ -372,7 +378,13 @@ dicLoader / dicLabelProp
 enumValueProp / enumLabelProp
 ```
 
-`label` / `value` / `prop` / `hidden` / `visible` 这类每项各自不同的属性不参与下发。局部要改就在该项的 `item.props` 里重写。
+`label` / `value` / `prop` / `hidden` / `visible` 这类每项各自不同的属性不参与下发。覆盖顺序同样是：
+
+```text
+item.props（组件值） > CkConfigProvider 注入值 > 组件默认值
+```
+
+局部要改就在该项的 `item.props` 里重写。
 
 完整示例见 `example/src/demos/config/ConfigProviderDetail.vue`。
 
@@ -576,7 +588,7 @@ const { t, name } = useCkLocale('pagination');
 
 ## 7. 表格：Table
 
-组件库**不封装 `ElTable`**：它功能面太广，包一层只会变成负担。这里只解决 `ElTable` 自己做不了的两件事——高度布局与列的批量渲染，`ElTable` 依然由使用者显式提供。
+组件库**不封装 `ElTable`**：它的功能面太广，包一层只会变成负担。这里只解决 `ElTable` 自己做不了的两件事——高度布局与列的批量渲染，`ElTable` 依然由使用者显式提供。
 
 ```vue
 <script setup lang="ts">
@@ -1339,7 +1351,7 @@ styles ──────────────┘
 - 所有组件都设置 `inheritAttrs: false`、`useAttrs()` 并手动绑定 attrs（见 [属性透传](#23-属性透传)）。
 - Slots 类型一律用 `type` 别名定义，不用 `interface`。原因见 [关键实现决策](#5-关键实现决策)。
 - 默认值分「源」与「占位」两份，见 [默认值与布尔占位](#24-默认值与布尔占位)。
-- 公共工具函数（`packages/utils`）不为单个组件的调用方便利而放宽签名，改为调用点自行适配。
+- 公共工具函数（`packages/utils`）不为方便单个组件的调用而放宽签名，改为调用点自行适配。
 - 常量为一次性使用而存在时不要抽出来，规则函数直接内联写规则本身。
 - `as const` 常量若被 `satisfies` 校验，注意 `ValueOfArray` 的形参是可变的 `Array<T>`，不能加 `readonly`。
 
