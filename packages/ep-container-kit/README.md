@@ -10,17 +10,14 @@
 
 ```bash
 # npm
-npm install ep-container-kit @element-plus/icons-vue
+npm install ep-container-kit element-plus @element-plus/icons-vue
 # pnpm
-pnpm add ep-container-kit @element-plus/icons-vue
+pnpm add ep-container-kit element-plus @element-plus/icons-vue
 # yarn
-yarn add ep-container-kit @element-plus/icons-vue
+yarn add ep-container-kit element-plus @element-plus/icons-vue
 ```
 
-对等依赖：`vue >= 3.4`、`element-plus >= 2.7`、`@element-plus/icons-vue >= 2.3`，需自行安装并引入 Element Plus 的样式。
-
-> `@element-plus/icons-vue` 虽然是 Element Plus 自身的依赖，但 pnpm 不会把它提升到宿主的
-> `node_modules` 顶层，不装会在加载本包时抛 `ERR_MODULE_NOT_FOUND`。
+`vue`、`element-plus`、`@element-plus/icons-vue` 均为 peerDependencies，需由宿主安装并引入 Element Plus 的样式。其中 `@element-plus/icons-vue` 虽是 Element Plus 自身的依赖，但 pnpm 不会把它提升到宿主的 `node_modules` 顶层，不装会在加载本包时抛 `ERR_MODULE_NOT_FOUND`。
 
 `dist/index.css` 不含全局重置：没有 `*` / `html` / `body` 规则，只声明组件类名与 `[data-v-xxx]`
 属性选择器，作用范围限定在组件自身渲染出的元素上，不会改写宿主的内容。
@@ -101,7 +98,7 @@ import 'ep-container-kit/dist/index.css';
 
 <template>
   <CkPageContainer>
-    <CkPageContent title="资产列表" show-back>
+    <CkPageContent title="用户列表" show-back>
       <template #header>
         <el-button type="primary">新建</el-button>
       </template>
@@ -157,6 +154,40 @@ import 'ep-container-kit/dist/index.css';
 
 布局默认右对齐、`min-height: 50px`（紧凑形态为居中、高度贴合内容）。
 用 `--ck-pagination-justify` / `--ck-pagination-min-height` 覆盖，不必与组件样式争抢特异性。
+
+## 国际化
+
+组件库文案由 `CkConfigProvider` 的 `locale` 驱动，与 Element Plus 共用同一个语言源：
+
+```vue
+<script setup lang="ts">
+import zhCn from 'element-plus/es/locale/lang/zh-cn';
+import en from 'element-plus/es/locale/lang/en';
+import { ref } from 'vue';
+
+const locale = ref(zhCn);
+// 切换：locale.value = en;
+</script>
+
+<template>
+  <CkConfigProvider :locale="locale">
+    <router-view />
+  </CkConfigProvider>
+</template>
+```
+
+切换 `locale` 时，Element Plus 组件与组件库文案（如分页的「加载更多」「没有更多了」）会同步切换。
+
+**目前仅支持 `zh-cn`（中文简体）与 `en`（英文），默认中文**，未收录的语言回退中文。全部文案由组件库自己的词典提供，不复用 Element Plus 的词条。需要读取时用 `useCkLocale`：
+
+```ts
+import { useCkLocale } from 'ep-container-kit';
+
+const { t, name } = useCkLocale('pagination');
+// t('loadMore')               组件库文案
+// t('total', { total: 100 })  带 `{total}` 占位符的文案
+// name.value                  'zh-cn' | 'en'
+```
 
 ## 产物
 

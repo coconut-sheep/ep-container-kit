@@ -1,6 +1,6 @@
 {
   "name": "ep-container-kit",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "基于 Element Plus 的 Schema 驱动容器组件库",
   "keywords": [
     "vue",

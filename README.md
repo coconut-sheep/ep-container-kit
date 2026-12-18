@@ -6,9 +6,9 @@
 
 | 版本    | Vue     | Element Plus | Node.js（仅开发本仓库） | License |
 | ------- | ------- | ------------ | ----------------------- | ------- |
-| `0.1.0` | `>=3.4` | `>=2.7`      | `^22.18 \|\| >=24.12`   | MIT     |
+| `0.2.0` | `>=3.4` | `>=2.7`      | `^22.18 \|\| >=24.12`   | MIT     |
 
-`@element-plus/icons-vue` 是 Element Plus 自身的依赖，但 pnpm 不会把它提升到宿主 `node_modules` 顶层，因此宿主也需要显式安装，否则加载本库时会抛 `ERR_MODULE_NOT_FOUND`。
+`vue`、`element-plus`、`@element-plus/icons-vue` 均为 peerDependencies，需由宿主安装。其中 `@element-plus/icons-vue` 虽是 Element Plus 自身的依赖，但 pnpm 不会把它提升到宿主 `node_modules` 顶层，不显式安装会在加载本库时抛 `ERR_MODULE_NOT_FOUND`。
 
 ---
 
@@ -63,9 +63,9 @@
 ### 安装
 
 ```bash
-pnpm add ep-container-kit @element-plus/icons-vue
-# npm install ep-container-kit @element-plus/icons-vue
-# yarn add ep-container-kit @element-plus/icons-vue
+pnpm add ep-container-kit element-plus @element-plus/icons-vue
+# npm install ep-container-kit element-plus @element-plus/icons-vue
+# yarn add ep-container-kit element-plus @element-plus/icons-vue
 ```
 
 ### 全量引入
@@ -413,6 +413,8 @@ const { t, name } = useCkLocale('pagination');
 // t('total', { total: 100 })  带 `{total}` 占位符的文案
 // name.value                  'zh-cn' | 'en'
 ```
+
+需要直接读词典时，可导入 `dictionaries`（语言 → 文案表）与 `resolveName`（把 EP 的 `Language.name` 收窄到组件库支持的语言）两个纯函数。
 
 ---
 
@@ -956,16 +958,16 @@ total | sizes | prev | pager | next | jumper | -> | loadMore
 
 `compact` 只决定由哪一套基本单元渲染，入参完全相同：
 
-| 片段       | 非紧凑（Element Plus 单元） | 紧凑（自研单元）             |
-| ---------- | --------------------------- | ---------------------------- |
-| `total`    | `Total 100`                 | 同左，跟随 Element Plus 语言 |
-| `sizes`    | 每页条数下拉框              | `− 10 条/页 +` 步进器        |
-| `prev`     | 上一页图标按钮              | 同左                         |
-| `pager`    | 页码 + 折叠省略号           | 只显示当前页码，尺寸更小     |
-| `next`     | 下一页图标按钮              | 同左                         |
-| `jumper`   | 前往 N 页                   | 同左，输入框更窄             |
-| `loadMore` | 加载更多 + 已加载 / 总数量  | 同左                         |
-| `->`       | 撑开两侧                    | 紧凑形态下不可用             |
+| 片段       | 非紧凑（Element Plus 单元）      | 紧凑（自研单元）             |
+| ---------- | -------------------------------- | ---------------------------- |
+| `total`    | `Total 100`（中文「共 100 条」） | 同左，两种形态文案一致       |
+| `sizes`    | 每页条数下拉框                   | `− 10 条/页 +` 步进器        |
+| `prev`     | 上一页图标按钮                   | 同左                         |
+| `pager`    | 页码 + 折叠省略号                | 只显示当前页码，尺寸更小     |
+| `next`     | 下一页图标按钮                   | 同左                         |
+| `jumper`   | 前往 N 页                        | 同左，输入框更窄             |
+| `loadMore` | 加载更多 + 已加载 / 总数量       | 同左                         |
+| `->`       | 撑开两侧                         | 紧凑形态下不可用             |
 
 步进器按 `pageSizes` 的**数值顺序**移动（与展示顺序无关），当前值不在候选列表里也能正常增减。
 
@@ -1168,6 +1170,9 @@ import type {
   PaginationConfig,
   PaginationLayout,
   TreeContainerFilter,
+  CkLocaleName, // 组件库支持的语言：'zh-cn' | 'en'
+  CkLocaleMessages, // 按命名空间分组的文案契约
+  CkNamespace, // 文案命名空间，取自 CkLocaleMessages 的键
   BaseDefaultPropsSource, // 默认值源：对象/数组成员必须是工厂函数
   BaseDefaultPropsHolder, // 占位源：只能写 undefined，交给 withDefaults
   PropsDefaultValue, // getPropsDefaultValue 的返回值：真实默认值 + 布尔占位
@@ -1265,6 +1270,8 @@ ep-container-kit/
 │   │   ├── tree-container/    # CkTreeContainer
 │   │   └── index.ts
 │   ├── constants/             # @ep-container-kit/constants（事件名、组件名前缀）
+│   ├── locale/                # @ep-container-kit/locale（组件库文案词典与 useCkLocale）
+│   │   └── src/lang/          # zh-cn / en 两份词典
 │   ├── types/                 # @ep-container-kit/types（公共类型）
 │   ├── utils/                 # @ep-container-kit/utils（运行时工具）
 │   ├── styles/                # @ep-container-kit/styles（布局工具类、动画）
@@ -1290,13 +1297,16 @@ ep-container-kit/
 
 ### 2.1 依赖方向
 
-包依赖是单向 DAG，无循环：
+包依赖是单向 DAG，无循环。箭头右侧依赖左侧：
 
 ```text
-types ← constants ← utils ← components ← ep-container-kit
+types   ← constants ─┐
+        ← utils ─────┼← components ← ep-container-kit
+locale ──────────────┤
+styles ──────────────┘
 ```
 
-箭头右侧依赖左侧。`types` 不依赖任何具体组件。
+`types`、`locale`、`styles` 是叶子包，不依赖其他内部包；`constants` 与 `utils` 都只依赖 `types`；`components` 依赖上述五个包；发布包 `ep-container-kit` 依赖全部。
 
 ### 2.2 路径约定
 
